@@ -1,0 +1,25 @@
+{
+  "name": "budget_manager_app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/J0el-FeR/Budget_Manager_APP.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/J0el-FeR/Budget_Manager_APP/issues"
+  },
+  "homepage": "https://github.com/J0el-FeR/Budget_Manager_APP#readme",
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}
