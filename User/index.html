@@ -7,14 +7,14 @@
   <title>Teste Steam</title>
 </head>
 <body>
-  <h1>Teste Steam</h1>
-  <input id="appid" value="1145360" placeholder="ID do jogo">
-  <button id="botao">Buscar</button>
+  <h1>Procurar jogos</h1>
+  <form id="form">
+    <input id="termo" placeholder="Nome do jogo" required>
+    <button>Procurar</button>
+  </form>
 
-  <h2 id="nome"></h2>
-  <img id="capa" alt="">
-  <p id="preco"></p>
   <p id="erro"></p>
+  <ul id="resultados"></ul>
 
   <script src="renderer.js"></script>
 </body>
