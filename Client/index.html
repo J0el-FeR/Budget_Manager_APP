@@ -1,24 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
-    <title>Title</title>
+	<meta charset="UTF-8">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+	<title>Gaming Budget Manager</title>
 </head>
 <body>
-<section>
-<h1>Welcome to the Budget Manager</h1>
-    <form id="login">
-        <label for="username">Username:</label>
-        <input type="text" id="username" required>
+	<header class="app-header">
+		<div class="user-controls">
+			<button type="button" class="button-logout" aria-label="Terminar sessão" title="Terminar sessão">
+				<svg aria-hidden="true" width="20" height="20"></svg>
+			</button>
+			<a href="/perfil" class="user-profile">
+				<svg aria-hidden="true" width="20" height="20"></svg>
+				<span class="user-name">Diogo</span>
+			</a>
+		</div>
+		<a href="/" class="app-logo" aria-label="Página inicial">
+			<img src="logo.svg" alt="Nome da App" />
+		</a>
+	</header>
+	<main class="app-main">
+		<section class="wishlist">
+			<div class="header-wishlist">
+				<h2>Wishlist</h2>
+				<a href="/search_games" class="search-games" aria-label="Pesquisar jogos" title="Pesquisar jogos">
+					<svg aria-hidden="true" width="20" height="20"></svg>
+				</a>
+			</div>
+			<ul class="wishlist-grid">
+				<li class="game-card">
+					<img src="game.svg" alt="" class="game-cover" />
+					<div class="game-info">
+						<h3 class="game-title">Nome do Jogo</h3>
+						<p class="game-genres">Tipos do Jogo</p>
+					</div>
+					<div class="game-pricing">
+						<span class="price-label">Current price</span>
+						<strong class="game-price">Preço do Jogo</strong>
+					</div>
+					<button type="button" class="button-remove-wishlist-game" aria-label="Remover Nome do Jogo da wishlist" title="Remover da wishlist">
+						<svg aria-hidden="true" width="18" height="18"></svg>
+					</button>
+				</li>
+			</ul>
+		</section>
 
-        <label for="password">Password:</label>
-        <input type="password" id="password" required>
-
-        <button type="submit">Login</button>
-    </form>
-
-</section>
-
+		<section class="budget">
+			<h2>Budget</h2>
+			<p class="budget-amount">Dinheiro</p>
+			<div class="budget-transactions">
+				<div class="transactions-header">
+					<h3>Transactions</h3>
+						<div class="budget-actions" role="group" aria-label="Ações de orçamento e histórico">
+							<button type="button" class="button-add-budget">Add budget</button>
+							<button type="button" class="button-remove-budget">Remove budget</button>
+							<button type="button" class="button-view-history">Ver histórico</button>
+						</div>
+				</div>
+				<ul class="user-transactions">
+					<li class="transaction">
+						<div class="transaction-details">
+							<span class="type-transaction">Ex.: Adding Budget, Purchase, Transaction to Objective</span>
+							<strong class="name-transaction">Ex.: Budget, Hades 2</strong>
+							<time class="date-transaction" datetime="2026-05-22">22/05/2026</time>
+						</div>
+						<span class="value-transaction">$100</span>
+					</li>
+				</ul>
+			</div>
+		</section>
+		<!-- OBJETIVOS -->
+		<section class="objectives">
+			<div class="objectives-header">
+				<h2>Objectives</h2>
+				<button type="button" class="button-add-objective">Adicionar objectivo</button>
+			</div>
+			<ul class="user-objectives">
+				<li class="objective">
+					<span class="name-objective">Ex.: Money for GTA 6</span>
+					<strong class="value-objective">Ex.: 100$</strong>
+					<div class="objective-actions">
+						<button type="button" class="button-add-budget">Mais</button>
+						<button type="button" class="button-remove-budget">Menos</button>
+					</div>
+				</li>
+			</ul>
+		</section>
+	</main>
 </body>
 </html>
