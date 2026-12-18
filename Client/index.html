@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
 	<title>Gaming Budget Manager</title>
 </head>
@@ -85,12 +86,21 @@
 					<strong class="value-objective">Ex.: 100$</strong>
 					<div class="objective-actions">
 						<button type="button" class="button-add-budget" data-open-dialog="objectives-actions-dialog" data-mode="add">Mais</button>
-						<button type="button" class="button-remove-budget" data-mode="remove">Menos</button>
+						<button type="button" class="button-remove-budget" data-open-dialog="objectives-actions-dialog" data-mode="remove">Menos</button>
 					</div>
 				</li>
 			</ul>
 		</section>
 	</main>
 	<!--POP UPS-->
+	<dialog id="budget-dialog" class="app-dialog" aria-labelledby="budget-dialog-title">
+
+	</dialog>
+	<dialog id="history-dialog" class="app-dialog" aria-labelledby="history-dialog-title">
+
+	</dialog>
+	<dialog id="objectives-dialog" class="app-dialog" aria-labelledby="objectives-dialog-title">
+
+	</dialog>
 </body>
 </html>
