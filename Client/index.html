@@ -6,6 +6,7 @@
 	<title>Gaming Budget Manager</title>
 </head>
 <body>
+	<!--HEADER-->
 	<header class="app-header">
 		<div class="user-controls">
 			<button type="button" class="button-logout" aria-label="Terminar sessão" title="Terminar sessão">
@@ -20,7 +21,9 @@
 			<img src="logo.svg" alt="Nome da App" />
 		</a>
 	</header>
+	<!--MAIN-->
 	<main class="app-main">
+		<!--WISHLIST-->
 		<section class="wishlist">
 			<div class="header-wishlist">
 				<h2>Wishlist</h2>
@@ -45,7 +48,7 @@
 				</li>
 			</ul>
 		</section>
-
+		<!--BUDGET-->
 		<section class="budget">
 			<h2>Budget</h2>
 			<p class="budget-amount">Dinheiro</p>
@@ -53,9 +56,9 @@
 				<div class="transactions-header">
 					<h3>Transactions</h3>
 						<div class="budget-actions" role="group" aria-label="Ações de orçamento e histórico">
-							<button type="button" class="button-add-budget">Add budget</button>
-							<button type="button" class="button-remove-budget">Remove budget</button>
-							<button type="button" class="button-view-history">Ver histórico</button>
+							<button type="button" class="button-add-budget" data-open-dialog="budget-dialog" data-mode="add">Add budget</button>
+							<button type="button" class="button-remove-budget" data-open-dialog="budget-dialog" data-mode="remove">Remove budget</button>
+							<button type="button" class="button-view-history" data-open-dialog="history-dialog">Ver histórico</button>
 						</div>
 				</div>
 				<ul class="user-transactions">
@@ -70,23 +73,24 @@
 				</ul>
 			</div>
 		</section>
-		<!-- OBJETIVOS -->
+		<!--OBJECTIVES-->
 		<section class="objectives">
 			<div class="objectives-header">
 				<h2>Objectives</h2>
-				<button type="button" class="button-add-objective">Adicionar objectivo</button>
+				<button type="button" class="button-add-objective" data-open-dialog="objectives-dialog">Adicionar objectivo</button>
 			</div>
 			<ul class="user-objectives">
 				<li class="objective">
 					<span class="name-objective">Ex.: Money for GTA 6</span>
 					<strong class="value-objective">Ex.: 100$</strong>
 					<div class="objective-actions">
-						<button type="button" class="button-add-budget">Mais</button>
-						<button type="button" class="button-remove-budget">Menos</button>
+						<button type="button" class="button-add-budget" data-open-dialog="objectives-actions-dialog" data-mode="add">Mais</button>
+						<button type="button" class="button-remove-budget" data-mode="remove">Menos</button>
 					</div>
 				</li>
 			</ul>
 		</section>
 	</main>
+	<!--POP UPS-->
 </body>
 </html>
