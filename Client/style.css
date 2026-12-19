@@ -2,9 +2,20 @@
     margin:0;
     padding:0;
     text-decoration:none;
-    color:black;
+    color:white;
 }
 
-.body{
-    background:linear-gradient(#6E2A48, #121417 )
+/*variaveis*/
+:root{
+    --main-background-color:#6E2A48;
+    --secondary-background-color:#121417;
+    /*uso um clamp com a margem miníma, margem ideal e margem máxima)*/
+    --margin-global: clamp(1rem, 4vw, 3.5rem);
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(var(--secondary-background-color), var(--main-background-color));
+    margin-right:var(--margin-global);
+    margin-left:var(--margin-global);
 }
