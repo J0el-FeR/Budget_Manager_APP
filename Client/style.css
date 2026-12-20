@@ -43,9 +43,22 @@ body {
 
 	main{
 		flex:1;
-	}
-	.app-main {
 		display:flex;
 		border: 1px solid white;
 	}
+}
+
+svg[hidden] {
+	display: none;
+}
+
+.icon {
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	flex-shrink: 0;
 }
