@@ -9,6 +9,16 @@
 	color:white;
 }
 
+.button-logout, 
+.button-remove-wishlist-game, 
+.button-add-budget, 
+.button-remove-budget, 
+.button-view-history,
+.button-add-objective{
+	background:none;
+	border:none;
+}
+
 /*variaveis*/
 :root {
 	--background-color:linear-gradient(#121417, #6E2A48);
@@ -23,7 +33,21 @@ body {
 	width:100%;
 	min-height:100vh;
 	background:var(--background-color);
-	border: 1px solid white;
+
+	svg[hidden] {
+	display: none;
+	}
+
+	.icon {
+		width: 1.25rem;
+		height: 1.25rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		flex-shrink: 0;
+	}
 
 	header, main {
 		width: 100%;
@@ -36,29 +60,52 @@ body {
 		padding-block: var(--space-block);
 		display:flex;
 		align-items:center;
-		justify-content: space-between;
 		gap: 1rem;
-		border: 1px solid white;
+		.user-controls{
+			width:100%;
+			display:flex;
+			justify-content: space-between;
+			align-items:center;
+			.user-profile{
+				display:flex;
+				align-items:center;
+				gap:0.5rem;
+				.icon{
+				}
+				.user-name{
+				}
+			}
+			.button-logout{
+			}
+		}
 	}
 
 	main{
-		flex:1;
-		display:flex;
+		flex: 1;
+		display: grid;
+		gap: 1.5rem;
+		padding-block: var(--space-block);
+		/*minmax para não esticar colunas*/
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+		grid-template-areas: "wishlist budget objectives";
+		align-content: start;
 		border: 1px solid white;
+
+		.wishlist{
+			grid-area: wishlist;
+		}
+		.budget{
+			grid-area: budget;
+		}
+		.objectives{
+			grid-area: objectives;
+		}
+
+		/*@media (min-width: 60rem) {
+		grid-template-columns: 1fr 2fr 1fr;
+		grid-template-areas:
+			"wishlist budget"
+			"wishlist objectives";
+		}*/
 	}
-}
-
-svg[hidden] {
-	display: none;
-}
-
-.icon {
-	width: 1.25rem;
-	height: 1.25rem;
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 2;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-	flex-shrink: 0;
 }
