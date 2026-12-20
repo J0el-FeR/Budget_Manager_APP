@@ -1,21 +1,51 @@
-*{
-    margin:0;
-    padding:0;
-    text-decoration:none;
-    color:white;
+*,
+*::before,
+*::after {
+	/*border-box garante que os elementos não saem do espaço delimitado*/
+	box-sizing:border-box;
+	margin:0;
+	padding:0;
+	text-decoration:none;
+	color:white;
 }
 
 /*variaveis*/
-:root{
-    --main-background-color:#6E2A48;
-    --secondary-background-color:#121417;
-    /*uso um clamp com a margem miníma, margem ideal e margem máxima)*/
-    --margin-global: clamp(1rem, 4vw, 3.5rem);
+:root {
+	--background-color:linear-gradient(#121417, #6E2A48);
+	/*uso um clamp com a margem miníma, margem ideal e margem máxima)*/
+	--space-inline: clamp(1rem, 4vw, 3.5rem);
+	--space-block: clamp(0.75rem, 1.5vh, 1.25rem);
 }
 
-body{
-    min-height:100vh;
-    background:linear-gradient(var(--secondary-background-color), var(--main-background-color));
-    margin-right:var(--margin-global);
-    margin-left:var(--margin-global);
+body {
+	display:flex;
+	flex-direction: column;
+	width:100%;
+	min-height:100vh;
+	background:var(--background-color);
+	border: 1px solid white;
+
+	header, main {
+		width: 100%;
+		padding-inline: var(--space-inline);
+	}
+
+	header {
+		width:100%;
+		min-height:60px;
+		padding-block: var(--space-block);
+		display:flex;
+		align-items:center;
+		justify-content: space-between;
+		gap: 1rem;
+		border: 1px solid white;
+	}
+
+	main{
+		flex:1;
+	}
+	.app-main {
+		display:flex;
+		border: 1px solid white;
+	}
 }
