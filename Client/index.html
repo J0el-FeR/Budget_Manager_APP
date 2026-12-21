@@ -4,17 +4,19 @@
 <head>
     <meta charset="UTF-8">
 
-    <meta http-equiv="Content-Security-Policy"
-          content="default-src 'self'; script-src 'self'; connect-src 'self' http://localhost:3000">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://10.17.0.219:3000;">
 
     <link rel="stylesheet" href="style.css">
 
     <title>Budget Manager</title>
 </head>
+
 <body>
 
 <section>
     <h1>Welcome to the Budget Manager</h1>
+
+    <h2>Create an Account</h2>
 
     <form id="register">
 
@@ -33,9 +35,26 @@
 
     <p id="checkMessage"></p>
 
+    <h2>Login</h2>
+
+    <form id="login">
+
+        <label for="loginUsername">Username:</label>
+        <input type="text" id="loginUsername" required>
+
+        <label for="loginPassword">Password:</label>
+        <input type="password" id="loginPassword" required>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <p id="loginMessage"></p>
+
 </section>
 
 <script src="script.js"></script>
 
 </body>
+
 </html>
