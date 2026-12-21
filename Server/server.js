@@ -172,6 +172,15 @@ async function startServer() {
                     // Delete the session
                     sessions.delete(data.token)
 
+                    console.log('Active sessions:', sessions.size)
+
+                    console.log(
+                        'Logged-in users:',
+                        Array.from(sessions.values()).map(function (session) {
+                            return session.username
+                        })
+                    )
+
                     sendJson(response, 200, {
                         message: 'Logout successful!'
                     })
