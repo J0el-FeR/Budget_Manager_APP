@@ -5,6 +5,9 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
 	<title>Gaming Budget Manager</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,7 +30,7 @@
 				<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-user"/></svg>
 				<span class="user-name">User</span>
 			</a>
-			<button type="button" class="button-logout" aria-label="Logout" title="Logout">
+			<button type="button" class="button-logout" aria-label="Logout" title="Logout" data-open-dialog="logout-dialog">
 				<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-logout"/></svg>
 			</button>
 		</div>
