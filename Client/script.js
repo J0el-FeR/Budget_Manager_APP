@@ -23,7 +23,9 @@ registerForm.addEventListener('submit', async function (event) {
             headers: {
                 'content-type': 'application/json'
             }, body: JSON.stringify({
-                username: username, email: email, password: password
+                username: username,
+                email: email,
+                password: password
             })
         })
 
@@ -53,7 +55,7 @@ loginForm.addEventListener('submit', async function (event) {
     const password = document.getElementById('loginPassword').value
 
     try {
-        const response = await fetch('http://YOUR_VM_IP:3000/login', {
+        const response = await fetch('http://10.17.0.219:3000/login', {
             method: 'POST',
 
             headers: {
@@ -101,7 +103,7 @@ async function checkSession() {
     }
 
     try {
-        const response = await fetch('http://YOUR_VM_IP:3000/session', {
+        const response = await fetch('http://10.17.0.219:3000/session', {
             method: 'POST',
 
             headers: {
@@ -142,7 +144,7 @@ logoutButton.addEventListener('click', async function () {
     const sessionToken = localStorage.getItem('sessionToken')
 
     try {
-        const response = await fetch('http://YOUR_VM_IP:3000/logout', {
+        const response = await fetch('http://10.17.0.219:3000/logout', {
             method: 'POST',
 
             headers: {
