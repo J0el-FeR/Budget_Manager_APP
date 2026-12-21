@@ -17,7 +17,8 @@
 .button-view-history,
 .button-add-objective,
 .button-cancel,
-.button-confirm-logout{
+.button-confirm-logout,
+.button-search-games{
 	background:none;
 	border:none;
 }
