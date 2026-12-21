@@ -36,7 +36,7 @@
 	--glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
 	/*glass effect pop ups*/
 	--glass-color-pop-up: rgba(255, 255, 255, 0.1);
-	--border-radius-litle: 4px;
+	--border-radius-litle: 6px;
 	/*typefont*/
 	--font: "Geist", sans-serif;
 	--font-weight-normal: 400;
@@ -44,6 +44,7 @@
 	--space-inline: clamp(1rem, 4vw, 3.5rem);
 	--space-block: clamp(0.75rem, 1.5vh, 1.25rem);
 	--space-inline-content: clamp(0.25rem, 1.5vw, 1rem);
+	--space-block-content: clamp(0.20rem, 1vh, 0.75rem);
 }
 
 body {
@@ -155,15 +156,30 @@ body {
 	.app-dialog {
 		border: var(--glass-border);
 		border-radius: var(--border-radius-litle);
+		padding-inline: var(--space-inline-content);
+		padding-block: var(--space-block-content);
 		/*O dialog vem centrado no meio do ecra com margin auto*/
 		margin: auto;
-		background: rgba(18, 20, 23, 0.05);
+		font-family: var(--font);
+		background: rgba(18, 20, 23, 0.4);
 		box-shadow: var(--glass-shadow);
 	}
 
 	.app-dialog::backdrop {
 		background: rgb(255 255 255 / 0.02);
 		backdrop-filter: blur(2px);
+	}
+
+	#logout-dialog[open] {
+		display: flex;
+		height:20vh;
+
+		form{
+			display:flex;
+			flex-direction: column;
+			justify-content: space-between;
+			width: 100%;
+		}
 	}
 
 	/*@media (min-width: 60rem) {
