@@ -10,6 +10,12 @@
 	color:white;
 }
 
+use,
+symbol,
+symbol * {
+	color: inherit;
+}
+
 .button-logout, 
 .button-remove-wishlist-game, 
 .button-add-budget, 
@@ -27,11 +33,13 @@
 :root {
 	/*background*/
 	--background-color:linear-gradient(#121417, #6E2A48);
+	/*color when mouveOver a button*/
+	--color-hover-button: #b84677;
 	/*glass effect*/
 	--glass-color: rgba(255, 255, 255, 0.05);
 	--glass-border: 1px solid rgba(255, 255, 255, 0.10);
 	--glass-blur: blur(10px) saturate(180%);
-	--border-raidus-normal: 8px;
+	--border-radius-normal: 8px;
 	--border-radius-big: 12px;
 	--glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
 	/*glass effect pop ups*/
@@ -40,6 +48,8 @@
 	/*typefont*/
 	--font: "Geist", sans-serif;
 	--font-weight-normal: 400;
+	--font-weight-medium:500;
+	--font-weight-semibold: 600;
 	/*uso um clamp com a margem miníma, margem ideal e margem máxima)*/
 	--space-inline: clamp(1rem, 4vw, 3.5rem);
 	--space-block: clamp(0.75rem, 1.5vh, 1.25rem);
@@ -69,6 +79,7 @@ body {
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		flex-shrink: 0;
+		transition: color 0.2s ease;
 	}
 
 	header, main {
@@ -90,7 +101,7 @@ body {
 		backdrop-filter: var(--glass-blur);
 		-webkit-backdrop-filter: var(--glass-blur);
 		border: var(--glass-border);
-		border-radius: var(--border-raidus-normal);
+		border-radius: var(--border-radius-normal);
 		box-shadow: var(--glass-shadow);
 		.user-controls{
 			width:100%;
@@ -108,6 +119,9 @@ body {
 				}
 			}
 			.button-logout{
+				&:hover .icon{
+					color: var(--color-hover-button);
+				}
 			}
 		}
 	}
@@ -128,7 +142,7 @@ body {
 			backdrop-filter: var(--glass-blur);
 			-webkit-backdrop-filter: var(--glass-blur);
 			border: var(--glass-border);
-			border-radius: var(--border-raidus-normal);
+			border-radius: var(--border-radius-normal);
 			box-shadow: var(--glass-shadow);
 		}
 		.budget{
@@ -148,14 +162,14 @@ body {
 			backdrop-filter: var(--glass-blur);
 			-webkit-backdrop-filter: var(--glass-blur);
 			border: var(--glass-border);
-			border-radius: var(--border-raidus-normal);
+			border-radius: var(--border-radius-normal);
 			box-shadow: var(--glass-shadow);
 		}
 	}
 
 	.app-dialog {
 		border: var(--glass-border);
-		border-radius: var(--border-radius-litle);
+		border-radius: var(--border-radius-normal);
 		padding-inline: var(--space-inline-content);
 		padding-block: var(--space-block-content);
 		/*O dialog vem centrado no meio do ecra com margin auto*/
@@ -179,6 +193,35 @@ body {
 			flex-direction: column;
 			justify-content: space-between;
 			width: 100%;
+			h2{
+				font-weight:var(--font-weight-semibold);
+			}
+			p{
+				font-weight:var(--font-weight-normal);
+			}
+		}
+		.dialog-actions{
+			display:flex;
+			justify-content:space-between;
+			.button-cancel,
+			.button-confirm-logout{
+				font-weight:var(--font-weight-semibold);
+				border-radius:var(--border-radius-litle);
+				padding-inline:var(--space-inline-content);
+				padding-block:var(--space-block-content);
+			}
+			.button-cancel{
+				background: rgba(18, 20, 23,0.5);
+				&:hover{
+					background: #121417;
+				}
+			}
+			.button-confirm-logout{
+				background: rgba(255,0,0,0.5);
+				&:hover{
+					background: rgb(255,0,0);
+				}
+			}
 		}
 	}
 
@@ -188,4 +231,17 @@ body {
 		"wishlist budget"
 		"wishlist objectives";
 	}*/
+}
+
+/*Assim sempre que estou por cima de algum botão fica o cursor como um pointer*/
+.button-logout:hover, 
+.button-remove-wishlist-game:hover, 
+.button-add-budget:hover, 
+.button-remove-budget:hover, 
+.button-view-history:hover,
+.button-add-objective:hover,
+.button-cancel:hover,
+.button-confirm-logout:hover,
+.button-search-games:hover{
+	cursor: pointer;
 }
