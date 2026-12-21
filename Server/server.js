@@ -1,6 +1,10 @@
 
 const http = require('http')
+const crypto = require('crypto')
 const { databaseConnection } = require('./database')
+
+// Store active login sessions
+const sessions = new Map()
 
 
 function sendJson(response, statusCode, data) {
@@ -102,8 +106,65 @@ async function startServer() {
                         return
                     }
 
+                    // Generate a unique session token
+                    const sessionToken = crypto.randomBytes(32).toString('hex')
+
+                    // Store the session
+                    sessions.set(sessionToken, {
+                        userId: existingUser._id,
+                        username: existingUser.username
+                    })
+
                     sendJson(response, 200, {
-                        message: 'Login successful!'
+                        message: 'Login successful!',
+                        token: sessionToken,
+                        username: existingUser.username
+                    })
+
+                    return
+                }
+
+                // CHECK SESSION
+                if (request.url === '/session' && request.method === 'POST') {
+
+                    const data = await readRequestBody(request)
+
+                    const session = sessions.get(data.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    sendJson(response, 200, {
+                        message: 'Session is active!',
+                        username: session.username
+                    })
+
+                    return
+                }
+
+                // LOGOUT
+                if (request.url === '/logout' && request.method === 'POST') {
+
+                    const data = await readRequestBody(request)
+
+                    const session = sessions.get(data.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Session not found!'
+                        })
+                        return
+                    }
+
+                    // Delete the session
+                    sessions.delete(data.token)
+
+                    sendJson(response, 200, {
+                        message: 'Logout successful!'
                     })
 
                     return

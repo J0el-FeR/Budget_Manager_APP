@@ -8,7 +8,8 @@ async function databaseConnection() {
         await client.connect()
         console.log('Connected successfully to MongoDB')
 
-        database = client.db('BudgetTrackerDatabase')
+        database = client.db('BudgetManagerAppDatabase')
+        await database.collection('pictures').deleteMany({})
 
         const collections = await database.listCollections(
             {name: 'users'}
