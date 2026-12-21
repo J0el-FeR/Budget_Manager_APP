@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'node:path';
 
 ipcMain.handle('jogo:pesquisar', async (_e, termo) => {
@@ -26,6 +26,7 @@ function createWindow() {
 		width: 1200,
 		height: 800,
 		webPreferences: {
+			preload: path.join(import.meta.dirname, 'preload.cjs'),
 			contextIsolation: true,
 			nodeIntegration: false
 		}

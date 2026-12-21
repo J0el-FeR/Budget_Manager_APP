@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://*.steamstatic.com">
 	<title>Gaming Budget Manager</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -125,6 +125,7 @@
 			<svg class="icon" aria-hidden="true" width="24" height="24"><use href="#icon-search"/></svg>
 			<input type="search" class="search-input" placeholder="Pesquisar jogos..." autocomplete="off" autofocus>
 		</div>
+		<p class="search-status" hidden></p>
 		<ul class="search-results" hidden></ul>
 	</dialog>
 	<dialog id="budget-dialog" class="app-dialog" aria-labelledby="budget-dialog-title">

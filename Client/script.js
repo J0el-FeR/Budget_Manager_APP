@@ -1,3 +1,4 @@
+// ---------- Abrir dialogs ----------
 document.querySelectorAll('[data-open-dialog]').forEach((button) => {
 	button.addEventListener('click', () => {
 		const dialog = document.getElementById(button.dataset.openDialog);
@@ -5,47 +6,120 @@ document.querySelectorAll('[data-open-dialog]').forEach((button) => {
 	});
 });
 
-document.querySelectorAll('.app-dialog').forEach((dialog) => {
+// ---------- Fechar ao clicar fora (todos menos a pesquisa) ----------
+document.querySelectorAll('.app-dialog:not(#search-dialog)').forEach((dialog) => {
 	dialog.addEventListener('click', (event) => {
 		if (event.target === dialog) dialog.close();
 	});
 });
 
+// ---------- Botões "Fechar" ----------
 document.querySelectorAll('.button-close-dialog').forEach((button) => {
 	button.addEventListener('click', () => button.closest('dialog').close());
 });
 
+// ---------- Logout (placeholder) ----------
+const logoutDialog = document.getElementById('logout-dialog');
+const confirmLogout = document.querySelector('.button-confirm-logout');
+
+confirmLogout.addEventListener('click', () => {
+	console.log('logout'); // substituir pela lógica real mais tarde
+	logoutDialog.close();
+});
+
+// ---------- Card de jogo ----------
+const formatar = (valor, moeda) =>
+	new Intl.NumberFormat('pt-PT', { style: 'currency', currency: moeda }).format(valor);
+
+function criarCardJogo(jogo) {
+	const li = document.createElement('li');
+	li.className = 'search-result';
+	li.dataset.id = jogo.id;
+
+	const img = document.createElement('img');
+	img.className = 'game-cover';
+	img.alt = '';
+	img.src = `https://cdn.akamai.steamstatic.com/steam/apps/${jogo.id}/library_600x900.jpg`;
+	img.addEventListener('error', () => { img.src = jogo.capa; }, { once: true }); // fallback
+
+	const info = document.createElement('div');
+	info.className = 'game-info';
+
+	const titulo = document.createElement('h3');
+	titulo.className = 'game-title';
+	titulo.textContent = jogo.nome;
+
+	const pricing = document.createElement('p');
+	pricing.className = 'game-pricing';
+	const label = document.createElement('span');
+	label.className = 'price-label';
+	label.textContent = 'Preço atual:';
+	const preco = document.createElement('strong');
+	preco.className = 'game-price';
+	preco.textContent = jogo.preco === null ? 'Grátis / sem preço' : formatar(jogo.preco, jogo.moeda);
+	pricing.append(label, preco);
+
+	info.append(titulo, pricing);
+	li.append(img, info);
+	return li;
+}
+
+// ---------- Pesquisa ----------
 const searchDialog = document.getElementById('search-dialog');
-const searchForm = searchDialog.querySelector('.search-form');
+const searchInput = searchDialog.querySelector('.search-input');
 const searchResults = searchDialog.querySelector('.search-results');
+const searchStatus = searchDialog.querySelector('.search-status');
 
-searchForm.addEventListener('submit', async (event) => {
-	event.preventDefault(); // evita recarregar a página
-	const query = new FormData(searchForm).get('query').trim();
-	if (!query) return;
+function mostrarEstado(texto) {
+	searchStatus.textContent = texto;
+	searchStatus.hidden = !texto;
+}
 
-	// Exemplo: chamar o teu backend
-	const response = await fetch(`/api/games?search=${encodeURIComponent(query)}`);
-	const games = await response.json();
-
-	searchResults.replaceChildren(
-		...games.map((game) => {
-			const li = document.createElement('li');
-			li.textContent = game.name; // textContent evita injeção de HTML
-			return li;
-		})
-	);
-});
-
-searchDialog.addEventListener('close', () => {
-	searchForm.reset();
+function limpar() {
 	searchResults.replaceChildren();
+	searchResults.hidden = true;
+	mostrarEstado('');
+}
+
+let timer;
+let lastQuery = '';
+
+searchInput.addEventListener('input', () => {
+	clearTimeout(timer);
+	const query = searchInput.value.trim();
+	lastQuery = query;
+
+	if (!query) {
+		limpar();
+		return;
+	}
+
+	timer = setTimeout(async () => {
+		try {
+			const jogos = await window.steam.pesquisar(query);
+			if (query !== lastQuery) return; // resposta antiga, ignora
+
+			searchResults.replaceChildren(...jogos.map(criarCardJogo));
+			searchResults.hidden = jogos.length === 0;
+			mostrarEstado(jogos.length === 0 ? 'Nenhum jogo encontrado.' : '');
+		} catch (err) {
+			if (query !== lastQuery) return;
+			searchResults.hidden = true;
+			mostrarEstado('Não foi possível pesquisar. Tenta novamente.');
+			console.error(err);
+		}
+	}, 300);
 });
 
-// Confirmar logout
-//const confirmLogout = document.querySelector('.button-confirm-logout');
-//confirmLogout.addEventListener('click', async () => {
-	// Exemplo: chamar o teu endpoint de logout
-	//await fetch('/logout', { method: 'POST' });
-	//window.location.href = '/login';
-//});
+// Fechar ao clicar fora da barra e dos resultados
+searchDialog.addEventListener('click', (e) => {
+	if (!e.target.closest('.search-box, .search-results, .search-status')) searchDialog.close();
+});
+
+// Limpar tudo ao fechar
+searchDialog.addEventListener('close', () => {
+	clearTimeout(timer);
+	lastQuery = '';
+	searchInput.value = '';
+	limpar();
+});
