@@ -56,8 +56,6 @@
 					<div class="game-info">
 						<h3 class="game-title">Game name</h3>
 						<p class="game-genres">Game genres</p>
-					</div>
-					<div class="game-pricing">
 						<span class="price-label">Current price</span>
 						<strong class="game-price">Game price</strong>
 					</div>
@@ -121,16 +119,12 @@
 			</div>
 		</form>
 	</dialog>
-	<dialog id="search-dialog" class="app-dialog" aria-labelledby="search-dialog-title">
-		<form class="search-form" role="search">
-			<h2 id="search-dialog-title">Pesquisar jogos</h2>
-			<input type="search" name="query" class="search-input" placeholder="Nome do jogo..." autocomplete="off" autofocus required>
-			<ul class="search-results"></ul>
-			<div class="dialog-actions">
-				<button type="button" class="button-close-dialog">Fechar</button>
-				<button type="submit" class="button-search-submit">Pesquisar</button>
-			</div>
-		</form>
+	<dialog id="search-dialog" class="app-dialog" aria-label="Pesquisar jogos">
+		<div class="search-box">
+			<svg class="icon" aria-hidden="true" width="24" height="24"><use href="#icon-search"/></svg>
+			<input type="search" class="search-input" placeholder="Pesquisar jogos..." autocomplete="off" autofocus>
+		</div>
+		<ul class="search-results" hidden></ul>
 	</dialog>
 	<dialog id="budget-dialog" class="app-dialog" aria-labelledby="budget-dialog-title">
 
