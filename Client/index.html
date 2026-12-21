@@ -9,6 +9,7 @@
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="style.css">
+	<script src="script.js" defer></script>
 </head>
 <body>
 	<!--Icons-->
@@ -106,6 +107,16 @@
 		</section>
 	</main>
 	<!--POP UPS-->
+	<dialog id="logout-dialog" class="app-dialog" aria-labelledby="logout-dialog-title">
+		<form method="dialog" class="dialog-content">
+			<h2 id="logout-dialog-title">Logout</h2>
+			<p>Are you sure you want to Logout?</p>
+			<div class="dialog-actions">
+				<button type="submit" value="cancel" class="button-cancel">Cancel</button>
+				<button type="button" class="button-confirm-logout">Logout</button>
+			</div>
+		</form>
+	</dialog>
 	<dialog id="budget-dialog" class="app-dialog" aria-labelledby="budget-dialog-title">
 
 	</dialog>
