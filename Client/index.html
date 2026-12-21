@@ -1,24 +1,41 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
-    <title>Title</title>
+
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self'; connect-src 'self' http://localhost:3000">
+
+    <link rel="stylesheet" href="style.css">
+
+    <title>Budget Manager</title>
 </head>
 <body>
+
 <section>
-<h1>Welcome to the Budget Manager</h1>
-    <form id="login">
+    <h1>Welcome to the Budget Manager</h1>
+
+    <form id="register">
+
         <label for="username">Username:</label>
         <input type="text" id="username" required>
 
-        <label for="password">Password:</label>
-        <input type="password" id="password" required>
+        <label for="email">Email:</label>
+        <input type="email" id="email" required>
 
-        <button type="submit">Login</button>
+        <label for="password">Password:</label>
+        <input type="password" id="password" required minlength="5">
+
+        <button type="submit">Create Account</button>
+
     </form>
 
+    <p id="checkMessage"></p>
+
 </section>
+
+<script src="script.js"></script>
 
 </body>
 </html>
