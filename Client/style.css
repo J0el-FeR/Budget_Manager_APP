@@ -774,7 +774,8 @@ body {
         }
     }
 
-    #add-objective-dialog[open] {
+    #add-objective-dialog[open],
+    #manage-objective-dialog[open] {
         display: flex;
         flex-direction: column;
 

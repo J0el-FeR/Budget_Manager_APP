@@ -188,7 +188,11 @@ function createTransactionElement(transaction) {
 
 	const type = document.createElement('span')
 	type.className = 'type-transaction'
-	type.textContent = transaction.type === 'purchase' ? 'Purchase' : 'Budget'
+	type.textContent = transaction.type === 'purchase'
+		? 'Purchase'
+		: transaction.type === 'objective'
+			? 'Budget to'
+			: 'Budget'
 
 	const transactionName = document.createElement('strong')
 	transactionName.className = 'name-transaction'
@@ -274,6 +278,7 @@ confirmRemoveTransactionButton.addEventListener('click', async () => {
 				return transaction.transactionId !== transactionId
 			})
 		)
+		await loadObjectives()
 		removeTransactionDialog.close()
 	} catch (error) {
 		console.error('Error removing budget transaction:', error)
@@ -378,15 +383,203 @@ addBudgetDialog.addEventListener('close', () => {
 })
 
 // Objectives
-document.querySelectorAll('#remove-objective-dialog, #add-objective-dialog').forEach((dialog) => {
-	const form = dialog.querySelector('form')
+const objectiveList = document.querySelector('.user-objectives')
+const objectivesStatus = document.getElementById('objectives-status')
+const addObjectiveDialog = document.getElementById('add-objective-dialog')
+const addObjectiveForm = addObjectiveDialog.querySelector('form')
+const addObjectiveMessage = document.getElementById('add-objective-message')
+const manageObjectiveDialog = document.getElementById('manage-objective-dialog')
+const manageObjectiveForm = manageObjectiveDialog.querySelector('form')
+const manageObjectiveTitle = document.getElementById('manage-objective-title')
+const manageObjectiveTarget = document.getElementById('manage-objective-target')
+const manageObjectiveCurrent = document.getElementById('manage-objective-current')
+const manageObjectiveMessage = document.getElementById('manage-objective-message')
+let objectives = []
+let objectiveToManage = null
 
-	form.addEventListener('submit', (e) => {
-		e.preventDefault() // prevent page reload
-		dialog.close()
-	});
+function formatObjectiveAmount(value) {
+	return `${Number(value).toLocaleString('en-US', {
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2
+	})}$`
+}
 
-	dialog.addEventListener('close', () => form.reset())
+function createObjectiveElement(objective) {
+	const item = document.createElement('li')
+	item.className = 'objective'
+	item.dataset.objectiveId = objective.objectiveId
+
+	const name = document.createElement('span')
+	name.className = 'name-objective'
+	name.textContent = objective.name
+
+	const target = document.createElement('strong')
+	target.className = 'value-objective'
+	target.textContent = `Objective: ${formatObjectiveAmount(objective.targetValue)}`
+
+	const bottom = document.createElement('div')
+	bottom.className = 'objective-bottom'
+
+	const current = document.createElement('strong')
+	current.className = 'value-current'
+	current.textContent = `Current: ${formatObjectiveAmount(objective.currentValue)}`
+
+	const actions = document.createElement('div')
+	actions.className = 'objective-actions'
+
+	const manageButton = document.createElement('button')
+	manageButton.type = 'button'
+	manageButton.className = 'button-edit-objective'
+	manageButton.setAttribute('aria-label', 'Manage objective')
+	manageButton.title = 'Manage objective'
+	manageButton.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-edit"/></svg>'
+
+	actions.append(manageButton)
+	bottom.append(current, actions)
+	item.append(name, target, bottom)
+	return item
+}
+
+function renderObjectives(nextObjectives) {
+	objectives = nextObjectives
+	objectiveList.replaceChildren(...objectives.map(createObjectiveElement))
+}
+
+async function loadObjectives() {
+	const sessionToken = localStorage.getItem('sessionToken')
+	if (!sessionToken) return
+
+	objectivesStatus.textContent = ''
+	try {
+		const response = await fetch('http://10.17.0.219:3000/objectives/list', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json'
+			},
+			body: JSON.stringify({ token: sessionToken })
+		})
+
+		const data = await response.json()
+		if (!response.ok) {
+			objectivesStatus.textContent = data.message
+			return
+		}
+
+		renderObjectives(data.objectives)
+	} catch (error) {
+		console.error('Error loading objectives:', error)
+		objectivesStatus.textContent = 'Could not load objectives. Please try again.'
+	}
+}
+
+objectiveList.addEventListener('click', (event) => {
+	const manageButton = event.target.closest('.button-edit-objective')
+	if (!manageButton) return
+
+	const objectiveItem = manageButton.closest('.objective')
+	objectiveToManage = objectives.find(function (objective) {
+		return objective.objectiveId === objectiveItem.dataset.objectiveId
+	})
+	if (!objectiveToManage) return
+
+	manageObjectiveTitle.textContent = `Manage ${objectiveToManage.name}`
+	manageObjectiveTarget.textContent =
+		`Objective: ${formatObjectiveAmount(objectiveToManage.targetValue)}`
+	manageObjectiveCurrent.textContent =
+		`Current: ${formatObjectiveAmount(objectiveToManage.currentValue)}`
+	manageObjectiveMessage.textContent = ''
+	manageObjectiveDialog.showModal()
+})
+
+addObjectiveForm.addEventListener('submit', async (event) => {
+	event.preventDefault()
+
+	const sessionToken = localStorage.getItem('sessionToken')
+	if (!sessionToken) {
+		addObjectiveMessage.textContent = 'Please log in to add an objective.'
+		return
+	}
+
+	const formData = new FormData(addObjectiveForm)
+	try {
+		const response = await fetch('http://10.17.0.219:3000/objectives', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json'
+			},
+			body: JSON.stringify({
+				token: sessionToken,
+				name: String(formData.get('name')).trim(),
+				targetValue: Number(formData.get('value'))
+			})
+		})
+
+		const data = await response.json()
+		if (!response.ok) {
+			addObjectiveMessage.textContent = data.message
+			return
+		}
+
+		renderObjectives([data.objective, ...objectives])
+		addObjectiveDialog.close()
+	} catch (error) {
+		console.error('Error creating objective:', error)
+		addObjectiveMessage.textContent = 'Could not save the objective. Please try again.'
+	}
+})
+
+addObjectiveDialog.addEventListener('close', () => {
+	addObjectiveForm.reset()
+	addObjectiveMessage.textContent = ''
+})
+
+manageObjectiveForm.addEventListener('submit', async (event) => {
+	event.preventDefault()
+	if (!objectiveToManage) return
+
+	const sessionToken = localStorage.getItem('sessionToken')
+	if (!sessionToken) {
+		manageObjectiveMessage.textContent = 'Please log in to update this objective.'
+		return
+	}
+
+	const formData = new FormData(manageObjectiveForm)
+	try {
+		const response = await fetch('http://10.17.0.219:3000/objectives/add', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json'
+			},
+			body: JSON.stringify({
+				token: sessionToken,
+				objectiveId: objectiveToManage.objectiveId,
+				value: Number(formData.get('value'))
+			})
+		})
+
+		const data = await response.json()
+		if (!response.ok) {
+			manageObjectiveMessage.textContent = data.message
+			return
+		}
+
+		renderObjectives(objectives.map(function (objective) {
+			return objective.objectiveId === data.objective.objectiveId
+				? data.objective
+				: objective
+		}))
+		renderBudgetTransactions([data.transaction, ...budgetTransactions])
+		manageObjectiveDialog.close()
+	} catch (error) {
+		console.error('Error adding funds to objective:', error)
+		manageObjectiveMessage.textContent = 'Could not update the objective. Please try again.'
+	}
+})
+
+manageObjectiveDialog.addEventListener('close', () => {
+	manageObjectiveForm.reset()
+	manageObjectiveMessage.textContent = ''
+	objectiveToManage = null
 })
 
 // ---------- Conta e sessão ----------
@@ -417,6 +610,7 @@ function showApp(username) {
 	authView.hidden = true
     appView.hidden = false
     loadBudgetTransactions()
+	loadObjectives()
 }
 
 function showLogin() {
@@ -427,6 +621,8 @@ function showLogin() {
     registerSection.hidden = true
     renderBudgetTransactions([])
     budgetStatus.textContent = ''
+    renderObjectives([])
+    objectivesStatus.textContent = ''
 }
 
 registerForm.addEventListener('submit', async function (event) {

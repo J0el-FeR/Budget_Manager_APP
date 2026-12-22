@@ -40,6 +40,7 @@ async function startServer() {
     const database = await databaseConnection()
     const users = database.collection('users')
     const budget = database.collection('budget')
+    const objectives = database.collection('objectives')
 
     const server = http.createServer(
         async function (request, response) {
@@ -83,6 +84,182 @@ async function startServer() {
 
                     sendJson(response, 201, {
                         message: 'User registered successfully!'
+                    })
+
+                    return
+                }
+
+                // LIST OBJECTIVES
+                if (request.url === '/objectives/list' && request.method === 'POST') {
+
+                    const data = await readRequestBody(request)
+                    const session = sessions.get(data.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    const userObjectives = await objectives.find({
+                        userId: session.userId
+                    }).sort({
+                        createdAt: 1,
+                        _id: 1
+                    }).toArray()
+
+                    sendJson(response, 200, {
+                        objectives: userObjectives.map(function (objective) {
+                            return {
+                                objectiveId: objective._id.toString(),
+                                name: objective.name,
+                                targetValue: objective.targetValue,
+                                currentValue: objective.currentValue
+                            }
+                        })
+                    })
+
+                    return
+                }
+
+                // CREATE OBJECTIVE
+                if (request.url === '/objectives' && request.method === 'POST') {
+
+                    const data = await readRequestBody(request)
+                    const session = sessions.get(data.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    const name = typeof data.name === 'string' ? data.name.trim() : ''
+                    const targetValue = Number(data.targetValue)
+
+                    if (!name || !Number.isFinite(targetValue) || targetValue <= 0) {
+                        sendJson(response, 400, {
+                            message: 'Please provide a name and a valid target value!'
+                        })
+                        return
+                    }
+
+                    const objective = {
+                        userId: session.userId,
+                        name: name,
+                        targetValue: targetValue,
+                        currentValue: 0,
+                        createdAt: new Date()
+                    }
+                    const result = await objectives.insertOne(objective)
+
+                    sendJson(response, 201, {
+                        message: 'Objective created successfully!',
+                        objective: {
+                            objectiveId: result.insertedId.toString(),
+                            name: objective.name,
+                            targetValue: objective.targetValue,
+                            currentValue: objective.currentValue
+                        }
+                    })
+
+                    return
+                }
+
+                // ADD FUNDS TO OBJECTIVE
+                if (request.url === '/objectives/add' && request.method === 'POST') {
+
+                    const data = await readRequestBody(request)
+                    const session = sessions.get(data.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    const value = Number(data.value)
+                    if (
+                        typeof data.objectiveId !== 'string'
+                        || !ObjectId.isValid(data.objectiveId)
+                        || !Number.isFinite(value)
+                        || value <= 0
+                    ) {
+                        sendJson(response, 400, {
+                            message: 'Please provide a valid amount!'
+                        })
+                        return
+                    }
+
+                    const objectiveFilter = {
+                        _id: new ObjectId(data.objectiveId),
+                        userId: session.userId
+                    }
+                    const objective = await objectives.findOne(objectiveFilter)
+
+                    if (!objective) {
+                        sendJson(response, 404, {
+                            message: 'Objective not found!'
+                        })
+                        return
+                    }
+
+                    const updateResult = await objectives.updateOne(
+                        objectiveFilter,
+                        {
+                            $inc: {currentValue: value},
+                            $set: {updatedAt: new Date()}
+                        }
+                    )
+
+                    if (updateResult.matchedCount === 0) {
+                        sendJson(response, 404, {
+                            message: 'Objective not found!'
+                        })
+                        return
+                    }
+
+                    const updatedObjective = await objectives.findOne(objectiveFilter)
+                    const createdAt = new Date()
+                    const transaction = {
+                        type: 'objective',
+                        action: null,
+                        name: objective.name,
+                        date: createdAt.toISOString().slice(0, 10),
+                        value: value
+                    }
+                    let transactionResult
+
+                    try {
+                        transactionResult = await budget.insertOne({
+                            userId: session.userId,
+                            objectiveId: objective._id,
+                            ...transaction,
+                            createdAt: createdAt
+                        })
+                    } catch (error) {
+                        await objectives.updateOne(
+                            objectiveFilter,
+                            {$inc: {currentValue: -value}}
+                        )
+                        throw error
+                    }
+
+                    sendJson(response, 200, {
+                        message: 'Objective updated successfully!',
+                        objective: {
+                            objectiveId: updatedObjective._id.toString(),
+                            name: updatedObjective.name,
+                            targetValue: updatedObjective.targetValue,
+                            currentValue: updatedObjective.currentValue
+                        },
+                        transaction: {
+                            transactionId: transactionResult.insertedId.toString(),
+                            ...transaction
+                        }
                     })
 
                     return
@@ -216,12 +393,47 @@ async function startServer() {
                         return
                     }
 
-                    const result = await budget.deleteOne({
+                    const transactionFilter = {
                         _id: new ObjectId(transaction.transactionId),
                         userId: session.userId
-                    })
+                    }
+                    const transactionToRemove = await budget.findOne(transactionFilter)
 
+                    if (!transactionToRemove) {
+                        sendJson(response, 404, {
+                            message: 'Transaction not found!'
+                        })
+                        return
+                    }
+
+                    let objectiveFilter
+                    if (transactionToRemove.type === 'objective') {
+                        objectiveFilter = {
+                            _id: transactionToRemove.objectiveId,
+                            userId: session.userId
+                        }
+                        const objectiveUpdate = await objectives.updateOne(
+                            objectiveFilter,
+                            {$inc: {currentValue: -transactionToRemove.value}}
+                        )
+
+                        if (objectiveUpdate.matchedCount === 0) {
+                            sendJson(response, 409, {
+                                message: 'The objective for this transaction was not found.'
+                            })
+                            return
+                        }
+                    }
+
+                    const result = await budget.deleteOne(transactionFilter)
                     if (result.deletedCount === 0) {
+                        if (objectiveFilter) {
+                            await objectives.updateOne(
+                                objectiveFilter,
+                                {$inc: {currentValue: transactionToRemove.value}}
+                            )
+                        }
+
                         sendJson(response, 404, {
                             message: 'Transaction not found!'
                         })
