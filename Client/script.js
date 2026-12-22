@@ -171,7 +171,8 @@ function getTransactionChangeInCents(transaction) {
 }
 
 function formatDollars(valueInCents) {
-	return `${(valueInCents / 100).toLocaleString('en-US', {
+	const sign = valueInCents < 0 ? '-' : '+'
+	return `${sign}${(Math.abs(valueInCents) / 100).toLocaleString('en-US', {
 		minimumFractionDigits: 2,
 		maximumFractionDigits: 2
 	})}$`
@@ -187,11 +188,7 @@ function createTransactionElement(transaction) {
 
 	const type = document.createElement('span')
 	type.className = 'type-transaction'
-	type.textContent = transaction.type === 'purchase'
-		? 'Purchase'
-		: transaction.action === 'add'
-			? 'Budget added'
-			: 'Budget removed'
+	type.textContent = transaction.type === 'purchase' ? 'Purchase' : 'Budget'
 
 	const transactionName = document.createElement('strong')
 	transactionName.className = 'name-transaction'
@@ -206,8 +203,7 @@ function createTransactionElement(transaction) {
 	const changeInCents = getTransactionChangeInCents(transaction)
 	const transactionValue = document.createElement('span')
 	transactionValue.className = 'value-transaction'
-	const sign = changeInCents < 0 ? '-' : '+'
-	transactionValue.textContent = `${sign}${formatDollars(Math.abs(changeInCents))}`
+	transactionValue.textContent = formatDollars(changeInCents)
 
 	const removeButton = document.createElement('button')
 	removeButton.type = 'button'
