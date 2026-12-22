@@ -69,5 +69,5 @@ All API bodies are JSON. Routes that require authentication expect a session tok
 
 | Student | Work Done |
 |---|---|
-| **Joel Ferreira 2021213718** | Implemented and maintained the MongoDB connection and database setup, Node.js server functionality, budget transactions, savings objectives, wishlist persistence, and server/API integration. |
-| **Diogo Filipe Martins da Silva 2023207093** | Developed the App interface and registration/login switch, implemented the Steam game search/API integration and wishlist UI, created the application styling and dialogs, and integrated client features with the Node.js API. |
+| **Joel Ferreira ** | Implemented and maintained the MongoDB connection and database setup, Node.js server functionality, budget transactions, savings objectives, wishlist persistence, and server/API integration. |
+| **Diogo Filipe Martins da Silva ** | Developed the App interface and registration/login switch, implemented the Steam game search/API integration and wishlist UI, created the application styling and dialogs, and integrated client features with the Node.js API. |
