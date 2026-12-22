@@ -229,7 +229,7 @@
 	<dialog id="remove-transaction-dialog" class="app-dialog" aria-labelledby="remove-transaction-title">
 		<div class="dialog-content">
 			<h2 id="remove-transaction-title">Remove transaction</h2>
-			<p>Are you sure?</p>
+			<p id="remove-transaction-prompt">Are you sure?</p>
 			<p id="remove-transaction-message" role="status" aria-live="polite"></p>
 			<div class="dialog-actions">
 				<button type="button" class="button-cancel">No</button>
@@ -266,6 +266,7 @@
 			</label>
 			<div class="dialog-actions">
 				<button type="button" class="button-cancel">Cancel</button>
+				<button type="button" class="button-remove-objective">Remove</button>
 				<button type="submit" class="button-add-objective">Save</button>
 			</div>
 		</form>

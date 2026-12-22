@@ -159,9 +159,11 @@ const budgetActionField = document.getElementById('budget-action-field')
 const budgetActionSelect = budgetActionField.querySelector('select')
 const removeTransactionDialog = document.getElementById('remove-transaction-dialog')
 const removeTransactionMessage = document.getElementById('remove-transaction-message')
+const removeTransactionTitle = document.getElementById('remove-transaction-title')
+const removeTransactionPrompt = document.getElementById('remove-transaction-prompt')
 const confirmRemoveTransactionButton = document.querySelector('.button-confirm-remove-transaction')
 let budgetTransactions = []
-let transactionToRemove = null
+let pendingRemoval = null
 
 function getTransactionChangeInCents(transaction) {
 	const valueInCents = Math.round(Number(transaction.value) * 100)
@@ -238,33 +240,50 @@ transactionList.addEventListener('click', (event) => {
 	const removeButton = event.target.closest('.button-remove-transaction')
 	if (!removeButton) return
 
-	transactionToRemove = removeButton.closest('.transaction')
+	pendingRemoval = {
+		type: 'transaction',
+		item: removeButton.closest('.transaction')
+	}
+	removeTransactionTitle.textContent = 'Remove transaction'
+	removeTransactionPrompt.textContent = 'Are you sure?'
 	removeTransactionMessage.textContent = ''
 	removeTransactionDialog.showModal()
 })
 
 confirmRemoveTransactionButton.addEventListener('click', async () => {
-	if (!transactionToRemove) return
+	if (!pendingRemoval) return
+	const removal = pendingRemoval
 
 	const sessionToken = localStorage.getItem('sessionToken')
 	if (!sessionToken) {
-		removeTransactionMessage.textContent = 'Please log in to remove a transaction.'
+		removeTransactionMessage.textContent = 'Please log in to remove this item.'
 		return
 	}
 
 	confirmRemoveTransactionButton.disabled = true
 
 	try {
-		const response = await fetch('http://10.17.0.219:3000/budget/remove', {
+		const isObjective = removal.type === 'objective'
+		const response = await fetch(
+			isObjective
+				? 'http://10.17.0.219:3000/objectives/remove'
+				: 'http://10.17.0.219:3000/budget/remove',
+			{
 			method: 'POST',
 			headers: {
 				'content-type': 'application/json'
 			},
-			body: JSON.stringify({
-				token: sessionToken,
-				transactionId: transactionToRemove.dataset.transactionId
-			})
-		})
+				body: JSON.stringify(isObjective
+					? {
+						token: sessionToken,
+						objectiveId: removal.objective.objectiveId
+					}
+					: {
+						token: sessionToken,
+						transactionId: removal.item.dataset.transactionId
+					})
+			}
+		)
 
 		const data = await response.json()
 		if (!response.ok) {
@@ -272,25 +291,38 @@ confirmRemoveTransactionButton.addEventListener('click', async () => {
 			return
 		}
 
-		const transactionId = transactionToRemove.dataset.transactionId
-		renderBudgetTransactions(
-			budgetTransactions.filter((transaction) => {
-				return transaction.transactionId !== transactionId
-			})
-		)
-		await loadObjectives()
 		removeTransactionDialog.close()
+		if (isObjective) {
+			const objectiveId = removal.objective.objectiveId
+			renderObjectives(objectives.filter((objective) => {
+				return objective.objectiveId !== objectiveId
+			}))
+			renderBudgetTransactions(budgetTransactions.filter((transaction) => {
+				return transaction.objectiveId !== objectiveId
+			}))
+			manageObjectiveDialog.close()
+		} else {
+			const transactionId = removal.item.dataset.transactionId
+			renderBudgetTransactions(
+				budgetTransactions.filter((transaction) => {
+					return transaction.transactionId !== transactionId
+				})
+			)
+			await loadObjectives()
+		}
 	} catch (error) {
-		console.error('Error removing budget transaction:', error)
-		removeTransactionMessage.textContent = 'Could not remove the transaction. Please try again.'
+		console.error('Error removing budget item:', error)
+		removeTransactionMessage.textContent = 'Could not remove this item. Please try again.'
 	} finally {
 		confirmRemoveTransactionButton.disabled = false
 	}
 })
 
 removeTransactionDialog.addEventListener('close', () => {
-	transactionToRemove = null
+	pendingRemoval = null
 	removeTransactionMessage.textContent = ''
+	removeTransactionTitle.textContent = 'Remove transaction'
+	removeTransactionPrompt.textContent = 'Are you sure?'
 })
 
 async function loadBudgetTransactions() {
@@ -394,6 +426,7 @@ const manageObjectiveTitle = document.getElementById('manage-objective-title')
 const manageObjectiveTarget = document.getElementById('manage-objective-target')
 const manageObjectiveCurrent = document.getElementById('manage-objective-current')
 const manageObjectiveMessage = document.getElementById('manage-objective-message')
+const removeObjectiveButton = manageObjectiveForm.querySelector('.button-remove-objective')
 let objectives = []
 let objectiveToManage = null
 
@@ -489,6 +522,20 @@ objectiveList.addEventListener('click', (event) => {
 		`Current: ${formatObjectiveAmount(objectiveToManage.currentValue)}`
 	manageObjectiveMessage.textContent = ''
 	manageObjectiveDialog.showModal()
+})
+
+removeObjectiveButton.addEventListener('click', () => {
+	if (!objectiveToManage) return
+
+	pendingRemoval = {
+		type: 'objective',
+		objective: objectiveToManage
+	}
+	removeTransactionTitle.textContent = 'Remove objective'
+	removeTransactionPrompt.textContent =
+		'Are you sure? Its contributions will be refunded to your budget.'
+	removeTransactionMessage.textContent = ''
+	removeTransactionDialog.showModal()
 })
 
 addObjectiveForm.addEventListener('submit', async (event) => {

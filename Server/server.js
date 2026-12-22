@@ -258,8 +258,88 @@ async function startServer() {
                         },
                         transaction: {
                             transactionId: transactionResult.insertedId.toString(),
+                            objectiveId: objective._id.toString(),
                             ...transaction
                         }
+                    })
+
+                    return
+                }
+
+                // REMOVE OBJECTIVE AND REFUND ITS TRANSACTIONS
+                if (request.url === '/objectives/remove' && request.method === 'POST') {
+
+                    const data = await readRequestBody(request)
+                    const session = sessions.get(data.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    if (
+                        typeof data.objectiveId !== 'string'
+                        || !ObjectId.isValid(data.objectiveId)
+                    ) {
+                        sendJson(response, 400, {
+                            message: 'Invalid objective!'
+                        })
+                        return
+                    }
+
+                    const objectiveFilter = {
+                        _id: new ObjectId(data.objectiveId),
+                        userId: session.userId
+                    }
+                    const objective = await objectives.findOne(objectiveFilter)
+
+                    if (!objective) {
+                        sendJson(response, 404, {
+                            message: 'Objective not found!'
+                        })
+                        return
+                    }
+
+                    const transactionFilter = {
+                        userId: session.userId,
+                        objectiveId: objective._id,
+                        type: 'objective'
+                    }
+                    const objectiveTransactions = await budget.find(
+                        transactionFilter
+                    ).toArray()
+                    const transactionDeleteResult = await budget.deleteMany(
+                        transactionFilter
+                    )
+                    let objectiveDeleteResult
+
+                    try {
+                        objectiveDeleteResult = await objectives.deleteOne(
+                            objectiveFilter
+                        )
+                    } catch (error) {
+                        if (transactionDeleteResult.deletedCount > 0) {
+                            await budget.insertMany(objectiveTransactions)
+                        }
+                        throw error
+                    }
+
+                    if (objectiveDeleteResult.deletedCount === 0) {
+                        if (transactionDeleteResult.deletedCount > 0) {
+                            await budget.insertMany(objectiveTransactions)
+                        }
+
+                        sendJson(response, 404, {
+                            message: 'Objective not found!'
+                        })
+                        return
+                    }
+
+                    sendJson(response, 200, {
+                        message: 'Objective removed successfully!',
+                        refundedTransactions: transactionDeleteResult.deletedCount
                     })
 
                     return
@@ -289,6 +369,9 @@ async function startServer() {
                         transactions: transactions.map(function (transaction) {
                             return {
                                 transactionId: transaction._id.toString(),
+                                objectiveId: transaction.objectiveId
+                                    ? transaction.objectiveId.toString()
+                                    : null,
                                 type: transaction.type,
                                 action: transaction.action,
                                 name: transaction.name,
