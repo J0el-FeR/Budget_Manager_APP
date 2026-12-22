@@ -9,17 +9,29 @@ async function databaseConnection() {
         console.log('Connected successfully to MongoDB')
 
         database = client.db('BudgetManagerAppDatabase')
-        await database.collection('users').deleteMany({})
 
-        const collections = await database.listCollections(
-            {name: 'users'}
-        ).toArray()
+        const collectionNames = [
+            'users',
+            'wishlist',
+            'budget',
+            'objectives'
+        ]
+        const existingCollections = await database.listCollections().toArray()
+        const existingCollectionNames = existingCollections.map(
+            function (collection) {
+                return collection.name
+            }
+        )
 
-        if (collections.length === 0) {
-            await database.createCollection('users')
-            console.log('User Collection was created!')
-        } else {
-            console.log('User Collection already exists!')
+        for (const collectionName of collectionNames) {
+            if (!existingCollectionNames.includes(collectionName)) {
+                await database.createCollection(collectionName)
+                console.log(collectionName + ' collection was created!')
+            } else {
+                console.log(collectionName + ' collection already exists!')
+            }
+
+            await database.collection(collectionName).deleteMany({})
         }
 
         return database
