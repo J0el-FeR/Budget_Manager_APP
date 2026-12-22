@@ -320,6 +320,7 @@ body {
                 flex-direction: column;
                 container-type: inline-size;
                 flex: 1;
+                gap: 1rem;
                 min-height: 0;
                 overflow-y: auto;
 
@@ -376,6 +377,23 @@ body {
 
                         &:hover .icon {
                             color: var(--color-hover-button);
+                        }
+                    }
+
+                    .button-add-wishlist-game {
+                        position: absolute;
+                        right: 0.5rem;
+                        bottom: 0.5rem;
+                        display: grid;
+                        width: 2rem;
+                        height: 2rem;
+                        place-items: center;
+                        border-radius: 50%;
+                        cursor: pointer;
+
+                        .icon {
+                            color: var(--color-hover-button);
+                            fill: currentColor;
                         }
                     }
 

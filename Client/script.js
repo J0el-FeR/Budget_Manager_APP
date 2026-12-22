@@ -229,9 +229,17 @@ function createWishlistCard(game) {
 	removeButton.title = 'Remove from wishlist'
 	removeButton.innerHTML = '<svg class="icon" aria-hidden="true" width="18" height="18"><use href="#icon-minus"/></svg>'
 
+	const wishlistButton = document.createElement('button')
+	wishlistButton.type = 'button'
+	wishlistButton.className = 'button-add-wishlist-game is-active'
+	wishlistButton.setAttribute('aria-label', `Added ${game.name} to wishlist. Click to remove`)
+	wishlistButton.setAttribute('aria-pressed', 'true')
+	wishlistButton.title = 'Added to wishlist - click to remove'
+	wishlistButton.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-heart"/></svg>'
+
 	priceRow.append(priceLabel, price)
 	info.append(title)
-	item.append(img, info, priceRow, removeButton)
+	item.append(img, info, priceRow, removeButton, wishlistButton)
 	return item
 }
 
@@ -302,7 +310,9 @@ async function removeWishlistItem(wishlistId) {
 }
 
 wishlistGrid.addEventListener('click', async (event) => {
-	const removeButton = event.target.closest('.button-remove-wishlist-game')
+	const removeButton = event.target.closest(
+		'.button-remove-wishlist-game, .button-add-wishlist-game'
+	)
 	if (!removeButton) return
 
 	const item = removeButton.closest('.game-card')
