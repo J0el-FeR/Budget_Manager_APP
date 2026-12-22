@@ -157,9 +157,17 @@ body {
     flex-direction: column;
     gap: 1.5rem;
     width: 100%;
-    min-height: 100vh;
+    height: 100vh;
     padding: var(--space-block) var(--space-inline);
     background: var(--background-color);
+
+    #appView {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        flex: 1; /* ocupa a altura disponível no body */
+        min-height: 0;
+    }
 
     svg[hidden] {
         display: none;
@@ -271,7 +279,8 @@ body {
         /* minmax to avoid stretching columns */
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
         grid-template-areas: "wishlist budget objectives";
-        align-content: start;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
 
         .wishlist,
         .budget,
@@ -288,6 +297,7 @@ body {
             border-radius: var(--border-radius-normal);
             box-shadow: var(--glass-shadow);
             font-family: var(--font);
+            min-height: 0;
         }
 
         .wishlist {
@@ -309,6 +319,9 @@ body {
                 display: flex;
                 flex-direction: column;
                 container-type: inline-size;
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
 
                 .game-card {
                     display: grid;
@@ -383,6 +396,8 @@ body {
                 padding-inline: var(--space-inline-content);
                 padding-block: var(--space-block-content);
                 border-radius: var(--border-radius-little);
+                flex: 1;
+                min-height: 0;
 
                 .transactions-header {
                     display: flex;
@@ -401,6 +416,9 @@ body {
                     display: flex;
                     flex-direction: column;
                     gap: 1rem;
+                    flex: 1;
+                    min-height: 0;
+                    overflow-y: auto;
 
                     .transaction-details {
                         background: rgba(0, 0, 0, 0.3);
@@ -431,6 +449,9 @@ body {
             .user-objectives {
                 display: flex;
                 flex-direction: column;
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
 
                 .objective {
                     background: rgba(0, 0, 0, 0.2);
