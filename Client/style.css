@@ -19,6 +19,7 @@ symbol * {
 
 .button-logout,
 .button-remove-wishlist-game,
+.button-purchased-game,
 .button-add-budget,
 .button-remove-transaction,
 .button-view-history,
@@ -365,7 +366,7 @@ body {
                         min-width: 0;
                     }
 
-                    .button-remove-wishlist-game {
+                    .button-add-wishlist-game {
                         position: absolute;
                         top: 0.5rem;
                         right: 0.5rem;
@@ -375,25 +376,33 @@ body {
                         place-items: center;
                         border-radius: 50%;
 
+                        .icon {
+                            color: var(--color-hover-button);
+                            fill: currentColor;
+                        }
+
                         &:hover .icon {
                             color: var(--color-hover-button);
                         }
                     }
 
-                    .button-add-wishlist-game {
+                    .button-purchased-game {
                         position: absolute;
                         right: 0.5rem;
                         bottom: 0.5rem;
-                        display: grid;
-                        width: 2rem;
-                        height: 2rem;
-                        place-items: center;
-                        border-radius: 50%;
+                        padding: 0.35rem 0.6rem;
+                        border: var(--glass-border);
+                        border-radius: var(--border-radius-little);
+                        background: rgba(184, 70, 119, 0.25);
                         cursor: pointer;
 
-                        .icon {
-                            color: var(--color-hover-button);
-                            fill: currentColor;
+                        &:hover:not(:disabled) {
+                            background: rgba(184, 70, 119, 0.5);
+                        }
+
+                        &:disabled {
+                            cursor: not-allowed;
+                            opacity: 0.55;
                         }
                     }
 

@@ -222,13 +222,6 @@ function createWishlistCard(game) {
 		? 'Free / without price'
 		: formatCurrency(game.price, game.currency)
 
-	const removeButton = document.createElement('button')
-	removeButton.type = 'button'
-	removeButton.className = 'button-remove-wishlist-game'
-	removeButton.setAttribute('aria-label', `Remove ${game.name} from wishlist`)
-	removeButton.title = 'Remove from wishlist'
-	removeButton.innerHTML = '<svg class="icon" aria-hidden="true" width="18" height="18"><use href="#icon-minus"/></svg>'
-
 	const wishlistButton = document.createElement('button')
 	wishlistButton.type = 'button'
 	wishlistButton.className = 'button-add-wishlist-game is-active'
@@ -237,9 +230,19 @@ function createWishlistCard(game) {
 	wishlistButton.title = 'Added to wishlist - click to remove'
 	wishlistButton.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-heart"/></svg>'
 
+	const purchasedButton = document.createElement('button')
+	purchasedButton.type = 'button'
+	purchasedButton.className = 'button-purchased-game'
+	purchasedButton.textContent = 'Purchased'
+	purchasedButton.setAttribute('aria-label', `Record purchase of ${game.name}`)
+	purchasedButton.disabled = !Number.isFinite(game.price) || game.price <= 0
+	if (purchasedButton.disabled) {
+		purchasedButton.title = 'A purchase price is not available'
+	}
+
 	priceRow.append(priceLabel, price)
 	info.append(title)
-	item.append(img, info, priceRow, removeButton, wishlistButton)
+	item.append(img, info, priceRow, wishlistButton, purchasedButton)
 	return item
 }
 
@@ -309,23 +312,69 @@ async function removeWishlistItem(wishlistId) {
 	refreshSearchWishlistButtons()
 }
 
-wishlistGrid.addEventListener('click', async (event) => {
-	const removeButton = event.target.closest(
-		'.button-remove-wishlist-game, .button-add-wishlist-game'
-	)
-	if (!removeButton) return
+async function addPurchasedTransaction(game) {
+	const sessionToken = localStorage.getItem('sessionToken')
+	if (!sessionToken) {
+		throw new Error('Please log in to record a purchase.')
+	}
 
-	const item = removeButton.closest('.game-card')
-	removeButton.disabled = true
+	if (!Number.isFinite(game.price) || game.price <= 0) {
+		throw new Error('A purchase price is not available for this game.')
+	}
+
+	const today = new Date()
+	const date = [
+		today.getFullYear(),
+		String(today.getMonth() + 1).padStart(2, '0'),
+		String(today.getDate()).padStart(2, '0')
+	].join('-')
+
+	const response = await fetch('http://10.17.0.219:3000/budget', {
+		method: 'POST',
+		headers: {
+			'content-type': 'application/json'
+		},
+		body: JSON.stringify({
+			token: sessionToken,
+			type: 'purchase',
+			action: null,
+			name: game.name,
+			date: date,
+			value: game.price
+		})
+	})
+	const data = await response.json()
+	if (!response.ok) {
+		throw new Error(data.message || 'Could not record this purchase.')
+	}
+
+	renderBudgetTransactions([data.transaction, ...budgetTransactions])
+}
+
+wishlistGrid.addEventListener('click', async (event) => {
+	const actionButton = event.target.closest(
+		'.button-add-wishlist-game, .button-purchased-game'
+	)
+	if (!actionButton) return
+
+	const item = actionButton.closest('.game-card')
+	const game = wishlist.find((entry) => entry.wishlistId === item.dataset.wishlistId)
+	actionButton.disabled = true
 	wishlistStatus.textContent = ''
 
 	try {
-		await removeWishlistItem(item.dataset.wishlistId)
+		if (actionButton.matches('.button-add-wishlist-game')) {
+			await removeWishlistItem(item.dataset.wishlistId)
+		} else if (game) {
+			await addPurchasedTransaction(game)
+		} else {
+			throw new Error('Wishlist game not found.')
+		}
 	} catch (error) {
-		console.error('Error removing wishlist game:', error)
+		console.error('Error processing wishlist action:', error)
 		wishlistStatus.textContent = error.message
 	} finally {
-		removeButton.disabled = false
+		actionButton.disabled = false
 	}
 })
 
