@@ -487,9 +487,9 @@ body {
 	}
 	#add-budget-dialog[open]{
 		.button-add-budget{
-			background:rgba(0,255,0,0.7);
+			background:rgba(0,200,0,0.7);
 			&:hover{
-				background:rgba(0,255,0,1);
+				background:rgba(0,200,0,1);
 			}
 		}
 	}
@@ -538,9 +538,9 @@ body {
 			}
 		}
 		.button-add-objective{
-			background:rgba(0,255,0,0.7);
+			background:rgba(0,200,0,0.7);
 			&:hover{
-				background:rgba(0,255,0,1);
+				background:rgba(0,200,0,1);
 			}
 		}
 	}
