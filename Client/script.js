@@ -2,174 +2,174 @@
 document.querySelectorAll('[data-open-dialog]').forEach((button) => {
 	button.addEventListener('click', () => {
 		const dialog = document.getElementById(button.dataset.openDialog);
-		dialog?.showModal(); // ignore buttons whose dialog doesn't exist yet
+		dialog?.showModal() // ignore buttons whose dialog doesn't exist yet
 	});
 });
 
 // ---------- Close when clicking outside (all except search) ----------
 document.querySelectorAll('.app-dialog:not(#search-dialog)').forEach((dialog) => {
 	dialog.addEventListener('click', (event) => {
-		if (event.target === dialog) dialog.close();
+		if (event.target === dialog) dialog.close()
 	});
 });
 
 // ---------- "Close" buttons ----------
 document.querySelectorAll('.button-close-dialog, .button-cancel').forEach((button) => {
-	button.addEventListener('click', () => button.closest('dialog').close());
+	button.addEventListener('click', () => button.closest('dialog').close())
 });
 
 // ---------- Game card ----------
 const formatCurrency = (value, currency) =>
 	new Intl.NumberFormat('pt-PT', { style: 'currency', currency }).format(value);
 
-let wishlist = JSON.parse(localStorage.getItem('wishlist') ?? '[]');
+let wishlist = JSON.parse(localStorage.getItem('wishlist') ?? '[]')
 
 function createGameCard(game) {
-	const li = document.createElement('li');
-	li.className = 'search-result';
-	li.dataset.id = game.id;
+	const li = document.createElement('li')
+	li.className = 'search-result'
+	li.dataset.id = game.id
 
-	const img = document.createElement('img');
-	img.className = 'game-cover';
-	img.alt = '';
-	img.src = `https://cdn.akamai.steamstatic.com/steam/apps/${game.id}/library_600x900.jpg`;
+	const img = document.createElement('img')
+	img.className = 'game-cover'
+	img.alt = ''
+	img.src = `https://cdn.akamai.steamstatic.com/steam/apps/${game.id}/library_600x900.jpg`
 	img.addEventListener('error', () => { img.src = game.cover; }, { once: true }); // fallback
 
-	const info = document.createElement('div');
-	info.className = 'game-info';
+	const info = document.createElement('div')
+	info.className = 'game-info'
 
-	const title = document.createElement('h3');
-	title.className = 'game-title';
-	title.textContent = game.name;
+	const title = document.createElement('h3')
+	title.className = 'game-title'
+	title.textContent = game.name
 
-	const pricing = document.createElement('p');
-	pricing.className = 'game-pricing';
-	const label = document.createElement('span');
-	label.className = 'price-label';
-	label.textContent = 'Actual price: ';
-	const price = document.createElement('strong');
-	price.className = 'game-price';
+	const pricing = document.createElement('p')
+	pricing.className = 'game-pricing'
+	const label = document.createElement('span')
+	label.className = 'price-label'
+	label.textContent = 'Actual price: '
+	const price = document.createElement('strong')
+	price.className = 'game-price'
 	price.textContent = game.price === null ? 'Free / without price' : formatCurrency(game.price, game.currency);
-	pricing.append(label, price);
+	pricing.append(label, price)
 
-	const button = document.createElement('button');
-	button.type = 'button';
-	button.className = 'button-add-wishlist-game';
-	button.title = 'Add to wishlist';
-	button.setAttribute('aria-label', `Add ${game.name} to wishlist`);
-	button.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-heart"/></svg>';
+	const button = document.createElement('button')
+	button.type = 'button'
+	button.className = 'button-add-wishlist-game'
+	button.title = 'Add to wishlist'
+	button.setAttribute('aria-label', `Add ${game.name} to wishlist`)
+	button.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-heart"/></svg>'
 
-	const inWishlist = wishlist.some((g) => g.id === game.id);
-	button.classList.toggle('is-active', inWishlist);
-	button.setAttribute('aria-pressed', String(inWishlist));
-	button.title = inWishlist ? 'Remove from wishlist' : 'Add to wishlist';
+	const inWishlist = wishlist.some((g) => g.id === game.id)
+	button.classList.toggle('is-active', inWishlist)
+	button.setAttribute('aria-pressed', String(inWishlist))
+	button.title = inWishlist ? 'Remove from wishlist' : 'Add to wishlist'
 
 	button.addEventListener('click', (e) => {
-		e.stopPropagation();
+		e.stopPropagation()
 
-		const isActive = button.classList.toggle('is-active');
-		button.setAttribute('aria-pressed', String(isActive));
-		button.title = isActive ? 'Remove from wishlist' : 'Add to wishlist';
+		const isActive = button.classList.toggle('is-active')
+		button.setAttribute('aria-pressed', String(isActive))
+		button.title = isActive ? 'Remove from wishlist' : 'Add to wishlist'
 
 		if (isActive) {
-			wishlist.push(game);
+			wishlist.push(game)
 		} else {
-			wishlist = wishlist.filter((g) => g.id !== game.id);
+			wishlist = wishlist.filter((g) => g.id !== game.id)
 		}
-		localStorage.setItem('wishlist', JSON.stringify(wishlist));
+		localStorage.setItem('wishlist', JSON.stringify(wishlist))
 	});
 
-	const header = document.createElement('div');
-	header.className = 'game-header';
-	header.append(title, button);
+	const header = document.createElement('div')
+	header.className = 'game-header'
+	header.append(title, button)
 
-	info.append(header, pricing);
-	li.append(img, info);
+	info.append(header, pricing)
+	li.append(img, info)
 	return li;
 }
 
 // ---------- Search ----------
-const searchDialog = document.getElementById('search-dialog');
-const searchInput = searchDialog.querySelector('.search-input');
-const searchResults = searchDialog.querySelector('.search-results');
-const searchStatus = searchDialog.querySelector('.search-status');
+const searchDialog = document.getElementById('search-dialog')
+const searchInput = searchDialog.querySelector('.search-input')
+const searchResults = searchDialog.querySelector('.search-results')
+const searchStatus = searchDialog.querySelector('.search-status')
 
 function showStatus(text) {
-	searchStatus.textContent = text;
-	searchStatus.hidden = !text;
+	searchStatus.textContent = text
+	searchStatus.hidden = !text
 }
 
 function clearSearch() {
-	searchResults.replaceChildren();
-	searchResults.hidden = true;
-	showStatus('');
+	searchResults.replaceChildren()
+	searchResults.hidden = true
+	showStatus('')
 }
 
 let timer;
-let lastQuery = '';
+let lastQuery = ''
 
 searchInput.addEventListener('input', () => {
-	clearTimeout(timer);
-	const query = searchInput.value.trim();
-	lastQuery = query;
+	clearTimeout(timer)
+	const query = searchInput.value.trim()
+	lastQuery = query
 
 	if (!query) {
-		clearSearch();
-		return;
+		clearSearch()
+		return
 	}
 
 	timer = setTimeout(async () => {
 		try {
-			const games = await window.steam.search(query);
-			if (query !== lastQuery) return; // outdated response, ignore
+			const games = await window.steam.search(query)
+			if (query !== lastQuery) return // outdated response, ignore
 
-			searchResults.replaceChildren(...games.map(createGameCard));
-			searchResults.hidden = games.length === 0;
-			showStatus(games.length === 0 ? 'No games found.' : '');
+			searchResults.replaceChildren(...games.map(createGameCard))
+			searchResults.hidden = games.length === 0
+			showStatus(games.length === 0 ? 'No games found.' : '')
 		} catch (err) {
-			if (query !== lastQuery) return;
-			searchResults.hidden = true;
-			showStatus('Could not complete the search. Please try again.');
-			console.error(err);
+			if (query !== lastQuery) return
+			searchResults.hidden = true
+			showStatus('Could not complete the search. Please try again.')
+			console.error(err)
 		}
 	}, 300);
 });
 
 // Close when clicking outside the search bar and results
 searchDialog.addEventListener('click', (e) => {
-	if (!e.target.closest('.search-box, .search-results, .search-status')) searchDialog.close();
-});
+	if (!e.target.closest('.search-box, .search-results, .search-status')) searchDialog.close()
+})
 
 // Clear everything on close
 searchDialog.addEventListener('close', () => {
-	clearTimeout(timer);
-	lastQuery = '';
-	searchInput.value = '';
-	clearSearch();
+	clearTimeout(timer)
+	lastQuery = ''
+	searchInput.value = ''
+	clearSearch()
 });
 
 // Add and Remove Budget
 document.querySelectorAll('#add-budget-dialog, #remove-budget-dialog').forEach((dialog) => {
-	const form = dialog.querySelector('form');
+	const form = dialog.querySelector('form')
 
 	form.addEventListener('submit', (e) => {
-		e.preventDefault(); // prevent page reload
-		dialog.close();
+		e.preventDefault() // prevent page reload
+		dialog.close()
 	});
 
-	dialog.addEventListener('close', () => form.reset());
+	dialog.addEventListener('close', () => form.reset())
 });
 
 // Objectives
 document.querySelectorAll('#remove-objective-dialog, #add-objective-dialog').forEach((dialog) => {
-	const form = dialog.querySelector('form');
+	const form = dialog.querySelector('form')
 
 	form.addEventListener('submit', (e) => {
-		e.preventDefault(); // prevent page reload
-		dialog.close();
+		e.preventDefault() // prevent page reload
+		dialog.close()
 	});
 
-	dialog.addEventListener('close', () => form.reset());
+	dialog.addEventListener('close', () => form.reset())
 });
 
 // ---------- Conta e sessão ----------
