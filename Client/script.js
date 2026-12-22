@@ -31,6 +31,8 @@ confirmLogout.addEventListener('click', () => {
 const formatar = (valor, moeda) =>
 	new Intl.NumberFormat('pt-PT', { style: 'currency', currency: moeda }).format(valor);
 
+let wishlist = JSON.parse(localStorage.getItem('wishlist') ?? '[]');
+
 function criarCardJogo(jogo) {
 	const li = document.createElement('li');
 	li.className = 'search-result';
@@ -53,13 +55,29 @@ function criarCardJogo(jogo) {
 	pricing.className = 'game-pricing';
 	const label = document.createElement('span');
 	label.className = 'price-label';
-	label.textContent = 'Preço atual:';
+	label.textContent = 'Actual price: ';
 	const preco = document.createElement('strong');
 	preco.className = 'game-price';
-	preco.textContent = jogo.preco === null ? 'Grátis / sem preço' : formatar(jogo.preco, jogo.moeda);
+	preco.textContent = jogo.preco === null ? 'Free / without price' : formatar(jogo.preco, jogo.moeda);
 	pricing.append(label, preco);
 
-	info.append(titulo, pricing);
+	const botao = document.createElement('button');
+	botao.type = 'button';
+	botao.className = 'button-add-wishlist-game';
+	botao.title = 'Adicionar à wishlist';
+	botao.setAttribute('aria-label', `Adicionar ${jogo.nome} à wishlist`);
+	botao.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-heart"/></svg>';
+
+	if (wishlist.some((j) => j.id === jogo.id)) {
+		botao.disabled = true;
+		botao.title = 'Já está na wishlist';
+	}
+
+	const header = document.createElement('div');
+	header.className = 'game-header';
+	header.append(titulo, botao);
+
+	info.append(header, pricing);
 	li.append(img, info);
 	return li;
 }
