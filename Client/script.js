@@ -1,4 +1,3 @@
-// ---------- Open dialogs ----------
 document.querySelectorAll('[data-open-dialog]').forEach((button) => {
 	button.addEventListener('click', () => {
 		const dialog = document.getElementById(button.dataset.openDialog)
@@ -6,19 +5,16 @@ document.querySelectorAll('[data-open-dialog]').forEach((button) => {
 	})
 })
 
-// ---------- Close when clicking outside (all except search) ----------
 document.querySelectorAll('.app-dialog:not(#search-dialog)').forEach((dialog) => {
 	dialog.addEventListener('click', (event) => {
 		if (event.target === dialog) dialog.close()
 	})
 })
 
-// ---------- "Close" buttons ----------
 document.querySelectorAll('.button-close-dialog, .button-cancel').forEach((button) => {
 	button.addEventListener('click', () => button.closest('dialog').close())
 })
 
-// ---------- Game card ----------
 const formatCurrency = (value, currency) =>
 	new Intl.NumberFormat('pt-PT', { style: 'currency', currency }).format(value)
 
@@ -151,12 +147,10 @@ searchInput.addEventListener('input', () => {
 	}, 300)
 })
 
-// Close when clicking outside the search bar and results
 searchDialog.addEventListener('click', (e) => {
 	if (!e.target.closest('.search-box, .search-results, .search-status')) searchDialog.close()
 })
 
-// Clear everything on close
 searchDialog.addEventListener('close', () => {
 	clearTimeout(timer)
 	lastQuery = ''
@@ -971,10 +965,8 @@ loginForm.addEventListener('submit', async function (event) {
 
         if (response.ok) {
 
-            // Save the session token
             localStorage.setItem('sessionToken', data.token)
 
-            // Display the app
             showApp(data.username)
 
             loginForm.reset()
@@ -1033,7 +1025,6 @@ document.querySelector('.button-confirm-logout').addEventListener('click', async
 
     const sessionToken = localStorage.getItem('sessionToken')
 
-    // Sai sempre neste computador, mesmo que o servidor falhe
     localStorage.removeItem('sessionToken')
     showLogin()
 
@@ -1063,5 +1054,4 @@ document.querySelector('.button-confirm-logout').addEventListener('click', async
 })
 
 
-// Run the session check when the application starts
 checkSession()
