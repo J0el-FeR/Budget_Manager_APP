@@ -2,5 +2,5 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('steam', {
-  pesquisar: (termo) => ipcRenderer.invoke('jogo:pesquisar', termo)
+  search: (term) => ipcRenderer.invoke('game:search', term)
 })

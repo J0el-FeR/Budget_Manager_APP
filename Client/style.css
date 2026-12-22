@@ -1,13 +1,13 @@
 *,
 *::before,
 *::after {
-	/*border-box garante que os elementos não saem do espaço delimitado*/
-	box-sizing:border-box;
-	margin:0;
-	padding:0;
-	text-decoration:none;
-	list-style:none;
-	color:white;
+	/* border-box ensures elements stay within their defined bounds */
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	text-decoration: none;
+	list-style: none;
+	color: white;
 }
 
 use,
@@ -17,10 +17,10 @@ symbol * {
 	fill: inherit;
 }
 
-.button-logout, 
-.button-remove-wishlist-game, 
-.button-add-budget, 
-.button-remove-budget, 
+.button-logout,
+.button-remove-wishlist-game,
+.button-add-budget,
+.button-remove-budget,
 .button-view-history,
 .button-add-objective,
 .button-cancel,
@@ -29,33 +29,33 @@ symbol * {
 .button-add-wishlist-game,
 .button-edit-objective,
 .button-add-budget,
-.button-remove-budget{
-	background:none;
-	border:none;
+.button-remove-budget {
+	background: none;
+	border: none;
 }
 
-/*variaveis*/
+/* Variables */
 :root {
-	/*background*/
-	--background-color:linear-gradient(#121417, #6E2A48);
-	/*color when mouveOver a button*/
+	/* background */
+	--background-color: linear-gradient(#121417, #6E2A48);
+	/* color when hovering over a button */
 	--color-hover-button: #b84677;
-	/*glass effect*/
+	/* glass effect */
 	--glass-color: rgba(255, 255, 255, 0.05);
 	--glass-border: 1px solid rgba(255, 255, 255, 0.10);
 	--glass-blur: blur(10px) saturate(180%);
 	--border-radius-normal: 8px;
 	--border-radius-big: 12px;
 	--glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
-	/*glass effect pop ups*/
+	/* glass effect pop-ups */
 	--background-pop-up-color: rgba(18, 20, 23);
-	--border-radius-litle: 6px;
-	/*typefont*/
+	--border-radius-little: 6px;
+	/* typography */
 	--font: "Geist", sans-serif;
 	--font-weight-normal: 400;
-	--font-weight-medium:500;
+	--font-weight-medium: 500;
 	--font-weight-semibold: 600;
-	/*uso um clamp com a margem miníma, margem ideal e margem máxima)*/
+	/* clamp with minimum, ideal, and maximum spacing */
 	--space-inline: clamp(1rem, 4vw, 3.5rem);
 	--space-block: clamp(0.75rem, 1.5vh, 1.25rem);
 	--space-inline-content: clamp(0.25rem, 1.5vw, 1rem);
@@ -63,19 +63,19 @@ symbol * {
 }
 
 body {
-	#authView{
-		font-family:var(--font);
+	#authView {
+		font-family: var(--font);
 		display: flex;
 		flex-direction: column;
-		width: min(400px, 90vw);   /* largura do bloco */
-    	font-size: 0.875rem;       /* texto mais pequeno */
-		gap:2rem;
-		margin: 0 auto;      /* centra o bloco na horizontal */
-		text-align: left;    /* texto à esquerda */
-		h1{
+		width: min(400px, 90vw);   /* block width */
+		font-size: 0.875rem;       /* smaller text */
+		gap: 2rem;
+		margin: 0 auto;            /* center block horizontally */
+		text-align: left;          /* left-align text */
+		h1 {
 			font-size: 1.4rem;
 		}
-		h2{
+		h2 {
 			font-size: 1.1rem;
 		}
 		form {
@@ -83,28 +83,28 @@ body {
 			flex-direction: column;
 			gap: 0.25rem;
 			input,
-			button{
+			button {
 				background: var(--glass-color);
-				border:none;
+				border: none;
 				font: inherit;
 				padding: 0.35rem 0.5rem;
 			}
-			.button-create-account{
-				padding-block:var(--space-block-content);
+			.button-create-account {
+				padding-block: var(--space-block-content);
 			}
 		}
 	}
 
-	display:flex;
+	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
-	width:100%;
-	min-height:100vh;
+	width: 100%;
+	min-height: 100vh;
 	padding: var(--space-block) var(--space-inline);
-	background:var(--background-color);
+	background: var(--background-color);
 
 	svg[hidden] {
-	display: none;
+		display: none;
 	}
 
 	.icon {
@@ -124,11 +124,11 @@ body {
 	}
 
 	header {
-		width:100%;
-		min-height:60px;
-		padding-inline:var(--space-inline-content);
-		display:flex;
-		align-items:center;
+		width: 100%;
+		min-height: 60px;
+		padding-inline: var(--space-inline-content);
+		display: flex;
+		align-items: center;
 		gap: 1rem;
 		font-family: var(--font);
 		font-optical-sizing: auto;
@@ -140,46 +140,46 @@ body {
 		border: var(--glass-border);
 		border-radius: var(--border-radius-normal);
 		box-shadow: var(--glass-shadow);
-		.user-controls{
-			width:100%;
-			height:100%;
-			display:flex;
+		.user-controls {
+			width: 100%;
+			height: 100%;
+			display: flex;
 			justify-content: space-between;
-			align-items:center;
-			.user-profile{
-				display:flex;
-				align-items:center;
-				gap:0.5rem;
-				.icon{
+			align-items: center;
+			.user-profile {
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+				.icon {
 				}
-				.user-name{
+				.user-name {
 				}
 			}
-			.button-logout{
-				&:hover .icon{
+			.button-logout {
+				&:hover .icon {
 					color: var(--color-hover-button);
 				}
 			}
 		}
 	}
 
-	main{
+	main {
 		flex: 1;
 		display: grid;
 		gap: 1.5rem;
-		/*minmax para não esticar colunas*/
+		/* minmax to avoid stretching columns */
 		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
 		grid-template-areas: "wishlist budget objectives";
 		align-content: start;
 
 		.wishlist,
 		.budget,
-		.objectives{
-			display:flex;
-			flex-direction:column;
-			gap:2rem;
-			padding-inline:var(--space-inline-content);
-			padding-block:var(--space-block-content);
+		.objectives {
+			display: flex;
+			flex-direction: column;
+			gap: 2rem;
+			padding-inline: var(--space-inline-content);
+			padding-block: var(--space-block-content);
 			background: var(--glass-color);
 			backdrop-filter: var(--glass-blur);
 			-webkit-backdrop-filter: var(--glass-blur);
@@ -189,141 +189,141 @@ body {
 			font-family: var(--font);
 		}
 
-		.wishlist{
+		.wishlist {
 			grid-area: wishlist;
-			gap:2rem;
-			.header-wishlist{
-				display:flex;
+			gap: 2rem;
+			.header-wishlist {
+				display: flex;
 				justify-content: space-between;
-				.button-search-games{
-					&:hover .icon{
+				.button-search-games {
+					&:hover .icon {
 						color: var(--color-hover-button);
 					}
 				}
 			}
-			.wishlist-grid{
-				display:flex;
-				flex-direction:column;
+			.wishlist-grid {
+				display: flex;
+				flex-direction: column;
 				container-type: inline-size;
-				.game-card{
-					display:grid;
+				.game-card {
+					display: grid;
 					grid-template-columns: 6rem minmax(0, 1fr) auto;
-					grid-template-areas: "capa info remover";
+					grid-template-areas: "cover info remove";
 					align-items: center;
 					gap: 0.75rem 1rem;
-					border:1px solid white;
-					.game-cover{
-						grid-area: capa;
+					border: 1px solid white;
+					.game-cover {
+						grid-area: cover;
 						display: block;
 						width: 6rem;
 						height: auto;
-						aspect-ratio: 3 / 4; /* proporção de capa de jogo */
+						aspect-ratio: 3 / 4; /* game cover aspect ratio */
 						object-fit: cover;
 						background: var(--glass-color);
 					}
-					.game-info{
+					.game-info {
 						grid-area: info;
 						display: flex;
 						flex-direction: column;
 						row-gap: 0.5rem;
 						min-width: 0;
 						overflow-wrap: anywhere;
-						border:1px solid white;
+						border: 1px solid white;
 					}
-					.price-row{
+					.price-row {
 						display: flex;
 						align-items: center;
-						gap: 0.75rem;   /* o botão fica logo à direita do preço */
+						gap: 0.75rem;   /* button sits right next to the price */
 					}
-					@container (max-width: 18rem){
+					@container (max-width: 18rem) {
 						grid-template-columns: minmax(0, 1fr);
 						grid-template-areas:
-							"capa"
+							"cover"
 							"info";
 						justify-items: start;
 					}
 				}
 			}
 		}
-		.budget{
+		.budget {
 			grid-area: budget;
-			.budget-row{
-				display:flex;
-				align-items:baseline;
+			.budget-row {
+				display: flex;
+				align-items: baseline;
 				column-gap: 1rem;
-				.budget-controls{
+				.budget-controls {
 					margin-left: auto;
 					.button-add-budget,
-					.button-remove-budget{
-					&:hover .icon{
-						color: var(--color-hover-button);
+					.button-remove-budget {
+						&:hover .icon {
+							color: var(--color-hover-button);
+						}
 					}
 				}
-				}
 			}
-			.budget-transactions{
-				background:var(--glass-color);
-				display:flex;
-				flex-direction:column;
-				gap:2rem;
-				padding-inline:var(--space-inline-content);
-				padding-block:var(--space-block-content);
-				border-radius:var(--border-radius-litle);
-				.transactions-header{
-					display:flex;
-					justify-content:space-between;
-					.transactions-actions{
-						.button-view-history{
-							&:hover .icon{
+			.budget-transactions {
+				background: var(--glass-color);
+				display: flex;
+				flex-direction: column;
+				gap: 2rem;
+				padding-inline: var(--space-inline-content);
+				padding-block: var(--space-block-content);
+				border-radius: var(--border-radius-little);
+				.transactions-header {
+					display: flex;
+					justify-content: space-between;
+					.transactions-actions {
+						.button-view-history {
+							&:hover .icon {
 								color: var(--color-hover-button);
 							}
 						}
 					}
 				}
-				.user-transactions{
-					display:flex;
-					flex-direction:column;
-					gap:1rem;
-					.transaction-details{
-						background:rgba(0,0,0,0.3);
-						padding-inline:var(--space-inline-content);
-						padding-block:var(--space-block-content);
-						display:flex;
-						flex-direction:column;
-						border-radius:var(--border-radius-litle);
+				.user-transactions {
+					display: flex;
+					flex-direction: column;
+					gap: 1rem;
+					.transaction-details {
+						background: rgba(0, 0, 0, 0.3);
+						padding-inline: var(--space-inline-content);
+						padding-block: var(--space-block-content);
+						display: flex;
+						flex-direction: column;
+						border-radius: var(--border-radius-little);
 					}
-				}	
+				}
 			}
 		}
-		.objectives{
+		.objectives {
 			grid-area: objectives;
-			.objectives-header{
-				display:flex;
-				justify-content:space-between;
-				.button-add-objective{
-					&:hover .icon{
+			.objectives-header {
+				display: flex;
+				justify-content: space-between;
+				.button-add-objective {
+					&:hover .icon {
 						color: var(--color-hover-button);
 					}
 				}
 			}
-			.user-objectives{
-				display:flex;
-				flex-direction:column;
-				.objective{
-					background:rgba(0,0,0,0.2);
-					display:flex;
-					flex-direction:column;
+			.user-objectives {
+				display: flex;
+				flex-direction: column;
+				.objective {
+					background: rgba(0, 0, 0, 0.2);
+					display: flex;
+					flex-direction: column;
 					padding-inline: var(--space-inline-content);
 					padding-block: var(--space-block-content);
-					border-radius:var(--border-radius-litle);
-					.name-objective{
-						margin-bottom:1rem;
+					border-radius: var(--border-radius-little);
+					.name-objective {
+						margin-bottom: 1rem;
 					}
-					.objective-bottom{
-						display:flex;
+					.objective-bottom {
+						display: flex;
 						justify-content: space-between;
-						.button-edit-objective{
-							&:hover .icon{
+						.button-edit-objective {
+							&:hover .icon {
 								color: var(--color-hover-button);
 							}
 						}
@@ -333,13 +333,13 @@ body {
 		}
 	}
 
-	/*POP UPS*/
+	/* POP-UPS */
 	.app-dialog {
 		border: var(--glass-border);
 		border-radius: var(--border-radius-normal);
 		padding-inline: var(--space-inline-content);
 		padding-block: var(--space-block-content);
-		/*O dialog vem centrado no meio do ecra com margin auto*/
+		/* dialog is centered on screen using margin auto */
 		margin: auto;
 		font-family: var(--font);
 		background: var(--background-pop-up-color);
@@ -353,49 +353,49 @@ body {
 
 	#logout-dialog[open] {
 		display: flex;
-		height:20vh;
+		height: 20vh;
 
-		form{
-			display:flex;
+		form {
+			display: flex;
 			flex-direction: column;
 			justify-content: space-between;
 			width: 100%;
-			h2{
-				font-weight:var(--font-weight-semibold);
+			h2 {
+				font-weight: var(--font-weight-semibold);
 			}
-			p{
-				font-weight:var(--font-weight-normal);
+			p {
+				font-weight: var(--font-weight-normal);
 			}
 		}
-		.dialog-actions{
-			display:flex;
-			justify-content:space-between;
+		.dialog-actions {
+			display: flex;
+			justify-content: space-between;
 			.button-cancel,
-			.button-confirm-logout{
-				font-weight:var(--font-weight-semibold);
-				border-radius:var(--border-radius-litle);
-				padding-inline:var(--space-inline-content);
-				padding-block:var(--space-block-content);
+			.button-confirm-logout {
+				font-weight: var(--font-weight-semibold);
+				border-radius: var(--border-radius-little);
+				padding-inline: var(--space-inline-content);
+				padding-block: var(--space-block-content);
 				transition: background 0.2s ease;
 			}
-			.button-cancel{
-				background: rgba(255, 255, 255,0.6);
-				color:black;
-				&:hover{
-					background: rgba(255,255,255);
+			.button-cancel {
+				background: rgba(255, 255, 255, 0.6);
+				color: black;
+				&:hover {
+					background: rgba(255, 255, 255);
 				}
 			}
-			.button-confirm-logout{
-				background: rgba(255,0,0,0.6);
-				&:hover{
-					background: rgb(255,0,0);
+			.button-confirm-logout {
+				background: rgba(255, 0, 0, 0.6);
+				&:hover {
+					background: rgb(255, 0, 0);
 				}
 			}
 		}
 	}
 
 	#search-dialog {
-		width:50vw;
+		width: 50vw;
 		max-height: 80dvh;
 		overflow: hidden;
 		&[open] {
@@ -407,13 +407,13 @@ body {
 			display: flex;
 			align-items: center;
 			column-gap: 1rem;
-				.search-input {
-					-webkit-appearance: none;
-					appearance: none;
-					background: transparent;
-					border:none;
-					outline: none;
-				}
+			.search-input {
+				-webkit-appearance: none;
+				appearance: none;
+				background: transparent;
+				border: none;
+				outline: none;
+			}
 		}
 		.search-status[hidden],
 		.search-results[hidden] {
@@ -422,179 +422,179 @@ body {
 		.search-results {
 			flex: 1 1 auto;
 			min-height: 0;
-			display:grid;
-			grid-template-columns: repeat(2, minmax(0,1fr));
-			gap:1rem;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 1rem;
 			overflow-y: auto;
 			scrollbar-width: none;        /* Firefox */
 			-ms-overflow-style: none;
 			&::-webkit-scrollbar {
 				display: none;
 			}
-			.search-result{
+			.search-result {
 				display: grid;
 				grid-template-columns: minmax(7rem, 42%) minmax(0, 1fr);
 				grid-template-areas: "cover info";
-				padding-block:var(--space-block-content);
-				padding-inline:var(--space-inline-content);
+				padding-block: var(--space-block-content);
+				padding-inline: var(--space-inline-content);
 				column-gap: 1rem;
-				border-radius:var(--border-radius-normal);
-				background:var(--glass-color);
-				.game-cover{
+				border-radius: var(--border-radius-normal);
+				background: var(--glass-color);
+				.game-cover {
 					grid-area: cover;
 					display: block;
 					width: 100%;
 					aspect-ratio: 3 / 4;
 					object-fit: cover;
-					border-radius:var(--border-radius-litle);
+					border-radius: var(--border-radius-little);
 				}
-				.game-info{
+				.game-info {
 					grid-area: info;
-					display:flex;
-					flex-direction:column;
-					justify-content:space-between;
+					display: flex;
+					flex-direction: column;
+					justify-content: space-between;
 					min-width: 0;
 				}
-				.button-add-wishlist-game{
-					.icon{
+				.button-add-wishlist-game {
+					.icon {
 						transition: color 0.2s ease, fill 0.2s ease;
 					}
 					&:hover .icon {
 						color: var(--color-hover-button);
 					}
 
-					&.is-active .icon, 
-					&.is-active .icon use{
+					&.is-active .icon,
+					&.is-active .icon use {
 						color: var(--color-hover-button);
-						fill: currentColor; /* preenche o interior com a mesma cor do traço */
+						fill: currentColor; /* fills the inside with the same color as the stroke */
 					}
 				}
-				.button-add-wishlist-game:hover{
+				.button-add-wishlist-game:hover {
 					cursor: pointer;
 				}
 			}
 			@media (max-width: 64rem) {
 				grid-template-columns: minmax(0, 1fr);
-				row-gap:1rem;
+				row-gap: 1rem;
 			}
 		}
 	}
 
 	#add-budget-dialog[open],
-	#remove-budget-dialog[open]{
-		display:flex;
-		flex-direction:column;
+	#remove-budget-dialog[open] {
+		display: flex;
+		flex-direction: column;
 		.budget-form {
 			display: flex;
-			flex-direction:column;
-			gap:1rem;
+			flex-direction: column;
+			gap: 1rem;
 			input,
 			select {
 				-webkit-appearance: none;
 				appearance: none;
-				background: rgba(255,255,255,0.05);
-				padding-inline:var(--space-inline-content);
-				padding-block:var(--space-block-content);
-				border:none;
-				border-radius:var(--border-radius-litle);
+				background: rgba(255, 255, 255, 0.05);
+				padding-inline: var(--space-inline-content);
+				padding-block: var(--space-block-content);
+				border: none;
+				border-radius: var(--border-radius-little);
 				outline: none;
 			}
 		}
 		.button-add-budget,
 		.button-remove-budget,
-		.button-cancel{
-			font-weight:var(--font-weight-semibold);
-			border-radius:var(--border-radius-litle);
-			padding-inline:var(--space-inline-content);
-			padding-block:var(--space-block-content);
+		.button-cancel {
+			font-weight: var(--font-weight-semibold);
+			border-radius: var(--border-radius-little);
+			padding-inline: var(--space-inline-content);
+			padding-block: var(--space-block-content);
 			transition: background 0.2s ease;
 		}
-		.button-cancel{
-			background: rgba(255, 255, 255,0.6);
-			color:black;
-			&:hover{
-				background: rgba(255,255,255);
+		.button-cancel {
+			background: rgba(255, 255, 255, 0.6);
+			color: black;
+			&:hover {
+				background: rgba(255, 255, 255);
 			}
 		}
 	}
-	#add-budget-dialog[open]{
-		.button-add-budget{
-			background:rgba(0,200,0,0.7);
-			&:hover{
-				background:rgba(0,200,0,1);
+	#add-budget-dialog[open] {
+		.button-add-budget {
+			background: rgba(0, 200, 0, 0.7);
+			&:hover {
+				background: rgba(0, 200, 0, 1);
 			}
 		}
 	}
-	#remove-budget-dialog[open]{
-		.button-remove-budget{
-			background:rgba(200,0,0,0.5);
-			&:hover{
-				background:rgba(200,0,0,1);
+	#remove-budget-dialog[open] {
+		.button-remove-budget {
+			background: rgba(200, 0, 0, 0.5);
+			&:hover {
+				background: rgba(200, 0, 0, 1);
 			}
 		}
 	}
 
-	#add-objective-dialog[open]{
-		display:flex;
-		flex-direction:column;
+	#add-objective-dialog[open] {
+		display: flex;
+		flex-direction: column;
 		.objective-form {
 			display: flex;
-			flex-direction:column;
-			gap:1rem;
+			flex-direction: column;
+			gap: 1rem;
 			input,
 			select {
 				-webkit-appearance: none;
 				appearance: none;
-				background: rgba(255,255,255,0.05);
-				padding-inline:var(--space-inline-content);
-				padding-block:var(--space-block-content);
-				border:none;
-				border-radius:var(--border-radius-litle);
+				background: rgba(255, 255, 255, 0.05);
+				padding-inline: var(--space-inline-content);
+				padding-block: var(--space-block-content);
+				border: none;
+				border-radius: var(--border-radius-little);
 				outline: none;
 			}
 		}
 		.button-add-objective,
 		.button-remove-objective,
-		.button-cancel{
-			font-weight:var(--font-weight-semibold);
-			border-radius:var(--border-radius-litle);
-			padding-inline:var(--space-inline-content);
-			padding-block:var(--space-block-content);
+		.button-cancel {
+			font-weight: var(--font-weight-semibold);
+			border-radius: var(--border-radius-little);
+			padding-inline: var(--space-inline-content);
+			padding-block: var(--space-block-content);
 			transition: background 0.2s ease;
 		}
-		.button-cancel{
-			background: rgba(255, 255, 255,0.6);
-			color:black;
-			&:hover{
-				background: rgba(255,255,255);
+		.button-cancel {
+			background: rgba(255, 255, 255, 0.6);
+			color: black;
+			&:hover {
+				background: rgba(255, 255, 255);
 			}
 		}
-		.button-add-objective{
-			background:rgba(0,200,0,0.7);
-			&:hover{
-				background:rgba(0,200,0,1);
+		.button-add-objective {
+			background: rgba(0, 200, 0, 0.7);
+			&:hover {
+				background: rgba(0, 200, 0, 1);
 			}
 		}
 	}
-	}
+}
 
-	/*@media (min-width: 60rem) {
+/* @media (min-width: 60rem) {
 	grid-template-columns: 1fr 2fr 1fr;
 	grid-template-areas:
 		"wishlist budget"
 		"wishlist objectives";
-	}*/
+} */
 
-/*Assim sempre que estou por cima de algum botão fica o cursor como um pointer*/
-.button-logout:hover, 
-.button-remove-wishlist-game:hover, 
-.button-add-budget:hover, 
-.button-remove-budget:hover, 
+/* Always show pointer cursor when hovering over any button */
+.button-logout:hover,
+.button-remove-wishlist-game:hover,
+.button-add-budget:hover,
+.button-remove-budget:hover,
 .button-view-history:hover,
 .button-add-objective:hover,
 .button-cancel:hover,
 .button-confirm-logout:hover,
 .button-search-games:hover,
-.button-edit-objective:hover{
+.button-edit-objective:hover {
 	cursor: pointer;
 }

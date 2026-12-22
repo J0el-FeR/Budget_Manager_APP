@@ -1,108 +1,108 @@
-// ---------- Abrir dialogs ----------
+// ---------- Open dialogs ----------
 document.querySelectorAll('[data-open-dialog]').forEach((button) => {
 	button.addEventListener('click', () => {
 		const dialog = document.getElementById(button.dataset.openDialog);
-		dialog?.showModal(); // ignora botões cujo dialog ainda não existe
+		dialog?.showModal(); // ignore buttons whose dialog doesn't exist yet
 	});
 });
 
-// ---------- Fechar ao clicar fora (todos menos a pesquisa) ----------
+// ---------- Close when clicking outside (all except search) ----------
 document.querySelectorAll('.app-dialog:not(#search-dialog)').forEach((dialog) => {
 	dialog.addEventListener('click', (event) => {
 		if (event.target === dialog) dialog.close();
 	});
 });
 
-// ---------- Botões "Fechar" ----------
+// ---------- "Close" buttons ----------
 document.querySelectorAll('.button-close-dialog, .button-cancel').forEach((button) => {
 	button.addEventListener('click', () => button.closest('dialog').close());
 });
 
-// ---------- Card de jogo ----------
-const formatar = (valor, moeda) =>
-	new Intl.NumberFormat('pt-PT', { style: 'currency', currency: moeda }).format(valor);
+// ---------- Game card ----------
+const formatCurrency = (value, currency) =>
+	new Intl.NumberFormat('pt-PT', { style: 'currency', currency }).format(value);
 
 let wishlist = JSON.parse(localStorage.getItem('wishlist') ?? '[]');
 
-function criarCardJogo(jogo) {
+function createGameCard(game) {
 	const li = document.createElement('li');
 	li.className = 'search-result';
-	li.dataset.id = jogo.id;
+	li.dataset.id = game.id;
 
 	const img = document.createElement('img');
 	img.className = 'game-cover';
 	img.alt = '';
-	img.src = `https://cdn.akamai.steamstatic.com/steam/apps/${jogo.id}/library_600x900.jpg`;
-	img.addEventListener('error', () => { img.src = jogo.capa; }, { once: true }); // fallback
+	img.src = `https://cdn.akamai.steamstatic.com/steam/apps/${game.id}/library_600x900.jpg`;
+	img.addEventListener('error', () => { img.src = game.cover; }, { once: true }); // fallback
 
 	const info = document.createElement('div');
 	info.className = 'game-info';
 
-	const titulo = document.createElement('h3');
-	titulo.className = 'game-title';
-	titulo.textContent = jogo.nome;
+	const title = document.createElement('h3');
+	title.className = 'game-title';
+	title.textContent = game.name;
 
 	const pricing = document.createElement('p');
 	pricing.className = 'game-pricing';
 	const label = document.createElement('span');
 	label.className = 'price-label';
 	label.textContent = 'Actual price: ';
-	const preco = document.createElement('strong');
-	preco.className = 'game-price';
-	preco.textContent = jogo.preco === null ? 'Free / without price' : formatar(jogo.preco, jogo.moeda);
-	pricing.append(label, preco);
+	const price = document.createElement('strong');
+	price.className = 'game-price';
+	price.textContent = game.price === null ? 'Free / without price' : formatCurrency(game.price, game.currency);
+	pricing.append(label, price);
 
-	const botao = document.createElement('button');
-	botao.type = 'button';
-	botao.className = 'button-add-wishlist-game';
-	botao.title = 'Adicionar à wishlist';
-	botao.setAttribute('aria-label', `Adicionar ${jogo.nome} à wishlist`);
-	botao.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-heart"/></svg>';
+	const button = document.createElement('button');
+	button.type = 'button';
+	button.className = 'button-add-wishlist-game';
+	button.title = 'Add to wishlist';
+	button.setAttribute('aria-label', `Add ${game.name} to wishlist`);
+	button.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-heart"/></svg>';
 
-	const naWishlist = wishlist.some((j) => j.id === jogo.id);
-	botao.classList.toggle('is-active', naWishlist);
-	botao.setAttribute('aria-pressed', String(naWishlist));
-	botao.title = naWishlist ? 'Remover da wishlist' : 'Adicionar à wishlist';
+	const inWishlist = wishlist.some((g) => g.id === game.id);
+	button.classList.toggle('is-active', inWishlist);
+	button.setAttribute('aria-pressed', String(inWishlist));
+	button.title = inWishlist ? 'Remove from wishlist' : 'Add to wishlist';
 
-	botao.addEventListener('click', (e) => {
+	button.addEventListener('click', (e) => {
 		e.stopPropagation();
 
-		const ativo = botao.classList.toggle('is-active');
-		botao.setAttribute('aria-pressed', String(ativo));
-		botao.title = ativo ? 'Remover da wishlist' : 'Adicionar à wishlist';
+		const isActive = button.classList.toggle('is-active');
+		button.setAttribute('aria-pressed', String(isActive));
+		button.title = isActive ? 'Remove from wishlist' : 'Add to wishlist';
 
-		if (ativo) {
-			wishlist.push(jogo);
+		if (isActive) {
+			wishlist.push(game);
 		} else {
-			wishlist = wishlist.filter((j) => j.id !== jogo.id);
+			wishlist = wishlist.filter((g) => g.id !== game.id);
 		}
 		localStorage.setItem('wishlist', JSON.stringify(wishlist));
 	});
 
 	const header = document.createElement('div');
 	header.className = 'game-header';
-	header.append(titulo, botao);
+	header.append(title, button);
 
 	info.append(header, pricing);
 	li.append(img, info);
 	return li;
 }
 
-// ---------- Pesquisa ----------
+// ---------- Search ----------
 const searchDialog = document.getElementById('search-dialog');
 const searchInput = searchDialog.querySelector('.search-input');
 const searchResults = searchDialog.querySelector('.search-results');
 const searchStatus = searchDialog.querySelector('.search-status');
 
-function mostrarEstado(texto) {
-	searchStatus.textContent = texto;
-	searchStatus.hidden = !texto;
+function showStatus(text) {
+	searchStatus.textContent = text;
+	searchStatus.hidden = !text;
 }
 
-function limpar() {
+function clearSearch() {
 	searchResults.replaceChildren();
 	searchResults.hidden = true;
-	mostrarEstado('');
+	showStatus('');
 }
 
 let timer;
@@ -114,58 +114,58 @@ searchInput.addEventListener('input', () => {
 	lastQuery = query;
 
 	if (!query) {
-		limpar();
+		clearSearch();
 		return;
 	}
 
 	timer = setTimeout(async () => {
 		try {
-			const jogos = await window.steam.pesquisar(query);
-			if (query !== lastQuery) return; // resposta antiga, ignora
+			const games = await window.steam.search(query);
+			if (query !== lastQuery) return; // outdated response, ignore
 
-			searchResults.replaceChildren(...jogos.map(criarCardJogo));
-			searchResults.hidden = jogos.length === 0;
-			mostrarEstado(jogos.length === 0 ? 'Nenhum jogo encontrado.' : '');
+			searchResults.replaceChildren(...games.map(createGameCard));
+			searchResults.hidden = games.length === 0;
+			showStatus(games.length === 0 ? 'No games found.' : '');
 		} catch (err) {
 			if (query !== lastQuery) return;
 			searchResults.hidden = true;
-			mostrarEstado('Não foi possível pesquisar. Tenta novamente.');
+			showStatus('Could not complete the search. Please try again.');
 			console.error(err);
 		}
 	}, 300);
 });
 
-// Fechar ao clicar fora da barra e dos resultados
+// Close when clicking outside the search bar and results
 searchDialog.addEventListener('click', (e) => {
 	if (!e.target.closest('.search-box, .search-results, .search-status')) searchDialog.close();
 });
 
-// Limpar tudo ao fechar
+// Clear everything on close
 searchDialog.addEventListener('close', () => {
 	clearTimeout(timer);
 	lastQuery = '';
 	searchInput.value = '';
-	limpar();
+	clearSearch();
 });
 
-//Add and Remove Budget
+// Add and Remove Budget
 document.querySelectorAll('#add-budget-dialog, #remove-budget-dialog').forEach((dialog) => {
 	const form = dialog.querySelector('form');
 
 	form.addEventListener('submit', (e) => {
-		e.preventDefault(); // evita que a página recarregue
+		e.preventDefault(); // prevent page reload
 		dialog.close();
 	});
 
 	dialog.addEventListener('close', () => form.reset());
 });
 
-//Objectives
+// Objectives
 document.querySelectorAll('#remove-objective-dialog, #add-objective-dialog').forEach((dialog) => {
 	const form = dialog.querySelector('form');
 
 	form.addEventListener('submit', (e) => {
-		e.preventDefault(); // evita que a página recarregue
+		e.preventDefault(); // prevent page reload
 		dialog.close();
 	});
 

@@ -1,25 +1,25 @@
 import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'node:path';
 
-ipcMain.handle('jogo:pesquisar', async (_e, termo) => {
-  termo = String(termo || '').trim()
-  if (!termo) return []
+ipcMain.handle('game:search', async (_e, term) => {
+  term = String(term || '').trim();
+  if (!term) return [];
 
-  const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(termo)}&cc=pt&l=portuguese`
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`A Steam respondeu com o erro ${res.status}`)
-  const dados = await res.json()
+  const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(term)}&cc=pt&l=english`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Steam responded with error ${res.status}`);
+  const data = await res.json();
 
-  console.log(dados.items?.[0])   // para veres os campos reais na primeira vez
+  console.log(data.items?.[0]); // to inspect the actual fields the first time
 
-  return (dados.items || []).map(j => ({
-    id: j.id,
-    nome: j.name,
-    capa: j.tiny_image,
-    preco: j.price ? j.price.final / 100 : null,
-    moeda: j.price ? j.price.currency : 'EUR'
-  }))
-})
+  return (data.items || []).map(g => ({
+    id: g.id,
+    name: g.name,
+    cover: g.tiny_image,
+    price: g.price ? g.price.final / 100 : null,
+    currency: g.price ? g.price.currency : 'EUR'
+  }));
+});
 
 function createWindow() {
 	const win = new BrowserWindow({
