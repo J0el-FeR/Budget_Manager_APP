@@ -1,6 +1,7 @@
 
 const http = require('http')
 const crypto = require('crypto')
+const { ObjectId } = require('mongodb')
 const { databaseConnection } = require('./database')
 
 // Store active login sessions
@@ -110,6 +111,7 @@ async function startServer() {
                     sendJson(response, 200, {
                         transactions: transactions.map(function (transaction) {
                             return {
+                                transactionId: transaction._id.toString(),
                                 type: transaction.type,
                                 action: transaction.action,
                                 name: transaction.name,
@@ -174,7 +176,7 @@ async function startServer() {
                         value: value
                     }
 
-                    await budget.insertOne({
+                    const result = await budget.insertOne({
                         userId: session.userId,
                         ...savedTransaction,
                         createdAt: new Date()
@@ -182,7 +184,52 @@ async function startServer() {
 
                     sendJson(response, 201, {
                         message: 'Transaction added successfully!',
-                        transaction: savedTransaction
+                        transaction: {
+                            transactionId: result.insertedId.toString(),
+                            ...savedTransaction
+                        }
+                    })
+
+                    return
+                }
+
+                // REMOVE BUDGET TRANSACTION
+                if (request.url === '/budget/remove' && request.method === 'POST') {
+
+                    const transaction = await readRequestBody(request)
+                    const session = sessions.get(transaction.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    if (
+                        typeof transaction.transactionId !== 'string'
+                        || !ObjectId.isValid(transaction.transactionId)
+                    ) {
+                        sendJson(response, 400, {
+                            message: 'Invalid transaction!'
+                        })
+                        return
+                    }
+
+                    const result = await budget.deleteOne({
+                        _id: new ObjectId(transaction.transactionId),
+                        userId: session.userId
+                    })
+
+                    if (result.deletedCount === 0) {
+                        sendJson(response, 404, {
+                            message: 'Transaction not found!'
+                        })
+                        return
+                    }
+
+                    sendJson(response, 200, {
+                        message: 'Transaction removed successfully!'
                     })
 
                     return

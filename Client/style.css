@@ -20,6 +20,7 @@ symbol * {
 .button-logout,
 .button-remove-wishlist-game,
 .button-add-budget,
+.button-remove-transaction,
 .button-view-history,
 .button-add-objective,
 .button-cancel,
@@ -27,7 +28,8 @@ symbol * {
 .button-search-games,
 .button-add-wishlist-game,
 .button-edit-objective,
-.button-add-budget {
+.button-add-budget,
+.button-remove-transaction {
     background: none;
     border: none;
 }
@@ -426,6 +428,15 @@ body {
                         flex-direction: column;
                         border-radius: var(--border-radius-little);
 
+                        .button-remove-transaction {
+                            position: absolute;
+                            top: var(--space-block-content);
+                            right: var(--space-inline-content);
+
+                            &:hover .icon {
+                                color: var(--color-hover-button);
+                            }
+                        }
                     }
                 }
             }
@@ -545,6 +556,51 @@ body {
                 &:hover {
                     background: rgb(255, 0, 0);
                 }
+            }
+        }
+    }
+
+    #remove-transaction-dialog[open] {
+        display: flex;
+        width: min(24rem, 90vw);
+
+        .dialog-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-start;
+            gap: 1rem;
+        }
+
+        .button-cancel,
+        .button-confirm-remove-transaction {
+            font-weight: var(--font-weight-semibold);
+            border-radius: var(--border-radius-little);
+            padding-inline: 1.25rem;
+            padding-block: 0.75rem;
+            transition: background 0.2s ease;
+        }
+
+        .button-cancel {
+            background: rgba(255, 255, 255, 0.6);
+            color: black;
+
+            &:hover {
+                background: rgb(255, 255, 255);
+            }
+        }
+
+        .button-confirm-remove-transaction {
+            background: rgba(255, 0, 0, 0.6);
+            border: none;
+
+            &:hover {
+                background: rgb(255, 0, 0);
             }
         }
     }
@@ -780,6 +836,7 @@ body {
 .button-logout:hover,
 .button-remove-wishlist-game:hover,
 .button-add-budget:hover,
+.button-remove-transaction:hover,
 .button-view-history:hover,
 .button-add-objective:hover,
 .button-cancel:hover,
