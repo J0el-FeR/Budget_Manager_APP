@@ -163,6 +163,39 @@ document.querySelectorAll('#remove-budget-dialog').forEach((dialog) => {
 const addBudgetDialog = document.getElementById('add-budget-dialog')
 const addBudgetForm = addBudgetDialog.querySelector('form')
 const addBudgetMessage = document.getElementById('add-budget-message')
+const transactionList = document.querySelector('.user-transactions')
+
+function appendTransaction(name, date, value) {
+	const transaction = document.createElement('li')
+	transaction.className = 'transaction'
+
+	const details = document.createElement('div')
+	details.className = 'transaction-details'
+
+	const type = document.createElement('span')
+	type.className = 'type-transaction'
+	type.textContent = 'Purchase'
+
+	const transactionName = document.createElement('strong')
+	transactionName.className = 'name-transaction'
+	transactionName.textContent = name
+
+	const transactionDate = document.createElement('time')
+	transactionDate.className = 'date-transaction'
+	transactionDate.dateTime = date
+	const [year, month, day] = date.split('-')
+	transactionDate.textContent = `${day}/${month}/${year}`
+
+	const transactionValue = document.createElement('span')
+	transactionValue.className = 'value-transaction'
+	transactionValue.textContent = `-${Number(value).toLocaleString('en-US', {
+		maximumFractionDigits: 2
+	})}$`
+
+	details.append(type, transactionName, transactionDate, transactionValue)
+	transaction.append(details)
+	transactionList.append(transaction)
+}
 
 addBudgetForm.addEventListener('submit', async (event) => {
 	event.preventDefault()
@@ -196,6 +229,11 @@ addBudgetForm.addEventListener('submit', async (event) => {
 			return
 		}
 
+		appendTransaction(
+			String(formData.get('name')).trim(),
+			String(formData.get('date')),
+			Number(formData.get('value'))
+		)
 		addBudgetDialog.close()
 	} catch (error) {
 		console.error('Error saving budget transaction:', error)
