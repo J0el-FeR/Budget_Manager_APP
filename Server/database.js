@@ -1,4 +1,5 @@
 const mongodb = require('mongodb')
+
 const client = new mongodb.MongoClient('mongodb://localhost:27017')
 
 let database
@@ -9,6 +10,7 @@ async function databaseConnection() {
         console.log('Connected successfully to MongoDB')
 
         database = client.db('BudgetManagerAppDatabase')
+
         await database.collection('users').deleteMany({})
 
         const collections = await database.listCollections(
