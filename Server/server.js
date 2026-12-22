@@ -38,6 +38,7 @@ function readRequestBody(request) {
 async function startServer() {
     const database = await databaseConnection()
     const users = database.collection('users')
+    const budget = database.collection('budget')
 
     const server = http.createServer(
         async function (request, response) {
@@ -81,6 +82,61 @@ async function startServer() {
 
                     sendJson(response, 201, {
                         message: 'User registered successfully!'
+                    })
+
+                    return
+                }
+
+                // ADD BUDGET TRANSACTION
+                if (request.url === '/budget' && request.method === 'POST') {
+
+                    const transaction = await readRequestBody(request)
+                    const session = sessions.get(transaction.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    const name = typeof transaction.name === 'string'
+                        ? transaction.name.trim()
+                        : ''
+                    const date = typeof transaction.date === 'string'
+                        ? transaction.date
+                        : ''
+                    const dateValue = new Date(date + 'T00:00:00.000Z')
+                    const value = Number(transaction.value)
+                    const destination = transaction.to
+                    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date)
+                        && !Number.isNaN(dateValue.getTime())
+                        && dateValue.toISOString().slice(0, 10) === date
+
+                    if (
+                        !name
+                        || !validDate
+                        || !Number.isFinite(value)
+                        || value <= 0
+                        || !['Objective', 'Budget'].includes(destination)
+                    ) {
+                        sendJson(response, 400, {
+                            message: 'Please provide valid transaction details!'
+                        })
+                        return
+                    }
+
+                    await budget.insertOne({
+                        userId: session.userId,
+                        to: destination,
+                        name: name,
+                        date: date,
+                        value: value,
+                        createdAt: new Date()
+                    })
+
+                    sendJson(response, 201, {
+                        message: 'Transaction added successfully!'
                     })
 
                     return

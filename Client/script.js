@@ -149,7 +149,7 @@ searchDialog.addEventListener('close', () => {
 })
 
 // Add and Remove Budget
-document.querySelectorAll('#add-budget-dialog, #remove-budget-dialog').forEach((dialog) => {
+document.querySelectorAll('#remove-budget-dialog').forEach((dialog) => {
 	const form = dialog.querySelector('form')
 
 	form.addEventListener('submit', (e) => {
@@ -158,6 +158,54 @@ document.querySelectorAll('#add-budget-dialog, #remove-budget-dialog').forEach((
 	})
 
 	dialog.addEventListener('close', () => form.reset())
+})
+
+const addBudgetDialog = document.getElementById('add-budget-dialog')
+const addBudgetForm = addBudgetDialog.querySelector('form')
+const addBudgetMessage = document.getElementById('add-budget-message')
+
+addBudgetForm.addEventListener('submit', async (event) => {
+	event.preventDefault()
+
+	const sessionToken = localStorage.getItem('sessionToken')
+	if (!sessionToken) {
+		addBudgetMessage.textContent = 'Please log in to add a transaction.'
+		return
+	}
+
+	const formData = new FormData(addBudgetForm)
+
+	try {
+		const response = await fetch('http://10.17.0.219:3000/budget', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json'
+			},
+			body: JSON.stringify({
+				token: sessionToken,
+				to: formData.get('to'),
+				name: String(formData.get('name')).trim(),
+				date: formData.get('date'),
+				value: Number(formData.get('value'))
+			})
+		})
+
+		const data = await response.json()
+		if (!response.ok) {
+			addBudgetMessage.textContent = data.message
+			return
+		}
+
+		addBudgetDialog.close()
+	} catch (error) {
+		console.error('Error saving budget transaction:', error)
+		addBudgetMessage.textContent = 'Could not save the transaction. Please try again.'
+	}
+})
+
+addBudgetDialog.addEventListener('close', () => {
+	addBudgetForm.reset()
+	addBudgetMessage.textContent = ''
 })
 
 // Objectives
