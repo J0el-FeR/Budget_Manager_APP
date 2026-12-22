@@ -22,7 +22,7 @@ document.querySelectorAll('.button-close-dialog, .button-cancel').forEach((butto
 const formatCurrency = (value, currency) =>
 	new Intl.NumberFormat('pt-PT', { style: 'currency', currency }).format(value)
 
-let wishlist = JSON.parse(localStorage.getItem('wishlist') ?? '[]')
+let wishlist = []
 
 function createGameCard(game) {
 	const li = document.createElement('li')
@@ -59,24 +59,36 @@ function createGameCard(game) {
 	button.setAttribute('aria-label', `Add ${game.name} to wishlist`)
 	button.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-heart"/></svg>'
 
-	const inWishlist = wishlist.some((g) => g.id === game.id)
+	const inWishlist = wishlist.some((entry) => String(entry.id) === String(game.id))
 	button.classList.toggle('is-active', inWishlist)
 	button.setAttribute('aria-pressed', String(inWishlist))
 	button.title = inWishlist ? 'Remove from wishlist' : 'Add to wishlist'
+	button.setAttribute(
+		'aria-label',
+		`${inWishlist ? 'Remove' : 'Add'} ${game.name} ${inWishlist ? 'from' : 'to'} wishlist`
+	)
 
-	button.addEventListener('click', (e) => {
+	button.addEventListener('click', async (e) => {
 		e.stopPropagation()
 
-		const isActive = button.classList.toggle('is-active')
-		button.setAttribute('aria-pressed', String(isActive))
-		button.title = isActive ? 'Remove from wishlist' : 'Add to wishlist'
+		const existingEntry = wishlist.find(
+			(entry) => String(entry.id) === String(game.id)
+		)
+		button.disabled = true
 
-		if (isActive) {
-			wishlist.push(game)
-		} else {
-			wishlist = wishlist.filter((g) => g.id !== game.id)
+		try {
+			if (existingEntry) {
+				await removeWishlistItem(existingEntry.wishlistId)
+			} else {
+				await addWishlistGame(game)
+			}
+			showStatus('')
+		} catch (error) {
+			console.error('Error updating wishlist:', error)
+			showStatus(error.message)
+		} finally {
+			button.disabled = false
 		}
-		localStorage.setItem('wishlist', JSON.stringify(wishlist))
 	})
 
 	const header = document.createElement('div')
@@ -93,6 +105,8 @@ const searchDialog = document.getElementById('search-dialog')
 const searchInput = searchDialog.querySelector('.search-input')
 const searchResults = searchDialog.querySelector('.search-results')
 const searchStatus = searchDialog.querySelector('.search-status')
+const wishlistGrid = document.querySelector('.wishlist-grid')
+const wishlistStatus = document.getElementById('wishlist-status')
 
 function showStatus(text) {
 	searchStatus.textContent = text
@@ -146,6 +160,159 @@ searchDialog.addEventListener('close', () => {
 	lastQuery = ''
 	searchInput.value = ''
 	clearSearch()
+})
+
+async function wishlistRequest(path, payload) {
+	const sessionToken = localStorage.getItem('sessionToken')
+	if (!sessionToken) {
+		throw new Error('Please log in to update your wishlist.')
+	}
+
+	const response = await fetch(`http://10.17.0.219:3000${path}`, {
+		method: 'POST',
+		headers: {
+			'content-type': 'application/json'
+		},
+		body: JSON.stringify({
+			token: sessionToken,
+			...payload
+		})
+	})
+	const data = await response.json()
+
+	if (!response.ok) {
+		throw new Error(data.message || 'The wishlist request failed.')
+	}
+
+	return data
+}
+
+function createWishlistCard(game) {
+	const item = document.createElement('li')
+	item.className = 'game-card'
+	item.dataset.wishlistId = game.wishlistId
+
+	const img = document.createElement('img')
+	img.className = 'game-cover'
+	img.alt = ''
+	img.src = `https://cdn.akamai.steamstatic.com/steam/apps/${game.id}/library_600x900.jpg`
+	img.addEventListener('error', () => {
+		img.src = game.cover
+	}, { once: true })
+
+	const info = document.createElement('div')
+	info.className = 'game-info'
+
+	const title = document.createElement('h3')
+	title.className = 'game-title'
+	title.textContent = game.name
+
+	const priceLabel = document.createElement('span')
+	priceLabel.className = 'price-label'
+	priceLabel.textContent = 'Current price'
+
+	const priceRow = document.createElement('div')
+	priceRow.className = 'price-row'
+
+	const price = document.createElement('strong')
+	price.className = 'game-price'
+	price.textContent = game.price === null
+		? 'Free / without price'
+		: formatCurrency(game.price, game.currency)
+
+	const removeButton = document.createElement('button')
+	removeButton.type = 'button'
+	removeButton.className = 'button-remove-wishlist-game'
+	removeButton.setAttribute('aria-label', `Remove ${game.name} from wishlist`)
+	removeButton.title = 'Remove from wishlist'
+	removeButton.innerHTML = '<svg class="icon" aria-hidden="true" width="18" height="18"><use href="#icon-minus"/></svg>'
+
+	priceRow.append(price, removeButton)
+	info.append(title, priceLabel, priceRow)
+	item.append(img, info)
+	return item
+}
+
+function renderWishlist() {
+	wishlistGrid.replaceChildren(...wishlist.map(createWishlistCard))
+}
+
+function refreshSearchWishlistButtons() {
+	searchResults.querySelectorAll('.search-result').forEach((result) => {
+		const button = result.querySelector('.button-add-wishlist-game')
+		const inWishlist = wishlist.some(
+			(entry) => String(entry.id) === result.dataset.id
+		)
+		button.classList.toggle('is-active', inWishlist)
+		button.setAttribute('aria-pressed', String(inWishlist))
+		button.title = inWishlist ? 'Remove from wishlist' : 'Add to wishlist'
+		button.setAttribute(
+			'aria-label',
+			`${inWishlist ? 'Remove' : 'Add'} ${result.querySelector('.game-title').textContent} ${inWishlist ? 'from' : 'to'} wishlist`
+		)
+	})
+}
+
+async function loadWishlist() {
+	const sessionToken = localStorage.getItem('sessionToken')
+	if (!sessionToken) return
+
+	wishlistStatus.textContent = ''
+	try {
+		const data = await wishlistRequest('/wishlist/list', {})
+		if (localStorage.getItem('sessionToken') !== sessionToken) return
+
+		wishlist = data.games
+		renderWishlist()
+		refreshSearchWishlistButtons()
+	} catch (error) {
+		if (localStorage.getItem('sessionToken') !== sessionToken) return
+
+		console.error('Error loading wishlist:', error)
+		wishlistStatus.textContent = 'Could not load your wishlist. Please try again.'
+	}
+}
+
+async function addWishlistGame(game) {
+	const data = await wishlistRequest('/wishlist', {
+		gameId: String(game.id),
+		name: game.name,
+		cover: game.cover,
+		price: game.price,
+		currency: game.currency
+	})
+
+	wishlist = [
+		data.game,
+		...wishlist.filter((entry) => String(entry.id) !== String(game.id))
+	]
+	renderWishlist()
+	refreshSearchWishlistButtons()
+}
+
+async function removeWishlistItem(wishlistId) {
+	await wishlistRequest('/wishlist/remove', { wishlistId: wishlistId })
+	wishlist = wishlist.filter((entry) => entry.wishlistId !== wishlistId)
+	renderWishlist()
+	refreshSearchWishlistButtons()
+}
+
+wishlistGrid.addEventListener('click', async (event) => {
+	const removeButton = event.target.closest('.button-remove-wishlist-game')
+	if (!removeButton) return
+
+	const item = removeButton.closest('.game-card')
+	removeButton.disabled = true
+	wishlistStatus.textContent = ''
+
+	try {
+		await removeWishlistItem(item.dataset.wishlistId)
+	} catch (error) {
+		console.error('Error removing wishlist game:', error)
+		wishlistStatus.textContent = error.message
+	} finally {
+		removeButton.disabled = false
+	}
 })
 
 const addBudgetDialog = document.getElementById('add-budget-dialog')
@@ -658,6 +825,7 @@ function showApp(username) {
     appView.hidden = false
     loadBudgetTransactions()
 	loadObjectives()
+	loadWishlist()
 }
 
 function showLogin() {
@@ -670,6 +838,9 @@ function showLogin() {
     budgetStatus.textContent = ''
     renderObjectives([])
     objectivesStatus.textContent = ''
+	wishlist = []
+	renderWishlist()
+	wishlistStatus.textContent = ''
 }
 
 registerForm.addEventListener('submit', async function (event) {

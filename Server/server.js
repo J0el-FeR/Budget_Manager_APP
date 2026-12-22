@@ -39,8 +39,10 @@ function readRequestBody(request) {
 async function startServer() {
     const database = await databaseConnection()
     const users = database.collection('users')
+    const wishlist = database.collection('wishlist')
     const budget = database.collection('budget')
     const objectives = database.collection('objectives')
+    await wishlist.createIndex({ userId: 1, gameId: 1 }, { unique: true })
 
     const server = http.createServer(
         async function (request, response) {
@@ -84,6 +86,191 @@ async function startServer() {
 
                     sendJson(response, 201, {
                         message: 'User registered successfully!'
+                    })
+
+                    return
+                }
+
+                // LIST WISHLIST
+                if (request.url === '/wishlist/list' && request.method === 'POST') {
+
+                    const data = await readRequestBody(request)
+                    const session = sessions.get(data.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    const games = await wishlist.find({
+                        userId: session.userId
+                    }).sort({
+                        createdAt: -1,
+                        _id: -1
+                    }).toArray()
+
+                    sendJson(response, 200, {
+                        games: games.map(function (game) {
+                            return {
+                                wishlistId: game._id.toString(),
+                                id: game.gameId,
+                                name: game.name,
+                                cover: game.cover,
+                                price: game.price,
+                                currency: game.currency
+                            }
+                        })
+                    })
+
+                    return
+                }
+
+                // ADD GAME TO WISHLIST
+                if (request.url === '/wishlist' && request.method === 'POST') {
+
+                    const data = await readRequestBody(request)
+                    const session = sessions.get(data.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    const gameId = typeof data.gameId === 'string'
+                        ? data.gameId.trim()
+                        : ''
+                    const name = typeof data.name === 'string'
+                        ? data.name.trim()
+                        : ''
+                    const cover = typeof data.cover === 'string'
+                        ? data.cover.trim()
+                        : ''
+                    const currency = typeof data.currency === 'string'
+                        ? data.currency.trim()
+                        : ''
+                    const price = data.price
+
+                    if (
+                        !/^\d+$/.test(gameId) ||
+                        !name ||
+                        name.length > 200 ||
+                        !cover.startsWith('https://') ||
+                        !currency ||
+                        (price !== null && (
+                            typeof price !== 'number' ||
+                            !Number.isFinite(price) ||
+                            price < 0
+                        ))
+                    ) {
+                        sendJson(response, 400, {
+                            message: 'Invalid game details!'
+                        })
+                        return
+                    }
+
+                    const gameFilter = {
+                        userId: session.userId,
+                        gameId: gameId
+                    }
+                    const existingGame = await wishlist.findOne(gameFilter)
+
+                    if (existingGame) {
+                        sendJson(response, 200, {
+                            game: {
+                                wishlistId: existingGame._id.toString(),
+                                id: existingGame.gameId,
+                                name: existingGame.name,
+                                cover: existingGame.cover,
+                                price: existingGame.price,
+                                currency: existingGame.currency
+                            }
+                        })
+                        return
+                    }
+
+                    const savedGame = {
+                        ...gameFilter,
+                        name: name,
+                        cover: cover,
+                        price: price,
+                        currency: currency,
+                        createdAt: new Date()
+                    }
+
+                    try {
+                        const result = await wishlist.insertOne(savedGame)
+                        sendJson(response, 201, {
+                            game: {
+                                wishlistId: result.insertedId.toString(),
+                                id: gameId,
+                                name: name,
+                                cover: cover,
+                                price: price,
+                                currency: currency
+                            }
+                        })
+                    } catch (error) {
+                        if (error.code !== 11000) throw error
+
+                        const duplicateGame = await wishlist.findOne(gameFilter)
+                        if (!duplicateGame) throw error
+
+                        sendJson(response, 200, {
+                            game: {
+                                wishlistId: duplicateGame._id.toString(),
+                                id: duplicateGame.gameId,
+                                name: duplicateGame.name,
+                                cover: duplicateGame.cover,
+                                price: duplicateGame.price,
+                                currency: duplicateGame.currency
+                            }
+                        })
+                    }
+
+                    return
+                }
+
+                // REMOVE GAME FROM WISHLIST
+                if (request.url === '/wishlist/remove' && request.method === 'POST') {
+
+                    const data = await readRequestBody(request)
+                    const session = sessions.get(data.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    if (
+                        typeof data.wishlistId !== 'string' ||
+                        !ObjectId.isValid(data.wishlistId)
+                    ) {
+                        sendJson(response, 400, {
+                            message: 'Invalid wishlist item!'
+                        })
+                        return
+                    }
+
+                    const result = await wishlist.deleteOne({
+                        _id: new ObjectId(data.wishlistId),
+                        userId: session.userId
+                    })
+
+                    if (result.deletedCount === 0) {
+                        sendJson(response, 404, {
+                            message: 'Wishlist item not found!'
+                        })
+                        return
+                    }
+
+                    sendJson(response, 200, {
+                        message: 'Game removed from wishlist!'
                     })
 
                     return

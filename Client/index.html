@@ -116,22 +116,8 @@
 						<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-search"/></svg>
 					</button>
 				</div>
-				<ul class="wishlist-grid">
-					<li class="game-card">
-						<img src="game.svg" alt="" class="game-cover" />
-						<div class="game-info">
-							<h3 class="game-title">Game name</h3>
-							<p class="game-genres">Game genres</p>
-							<span class="price-label">Current price</span>
-							<div class="price-row">
-								<strong class="game-price">Game price</strong>
-								<button type="button" class="button-remove-wishlist-game" aria-label="Remove game from wishlist" title="Remove from wishlist">
-									<svg aria-hidden="true" width="18" height="18"></svg>
-								</button>
-							</div>
-						</div>
-					</li>
-				</ul>
+				<p id="wishlist-status" role="status" aria-live="polite"></p>
+				<ul class="wishlist-grid"></ul>
 			</section>
 
 			<!-- BUDGET -->
