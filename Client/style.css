@@ -26,7 +26,8 @@ symbol * {
 .button-cancel,
 .button-confirm-logout,
 .button-search-games,
-.button-add-wishlist-game{
+.button-add-wishlist-game,
+.button-edit-objective{
 	background:none;
 	border:none;
 }
@@ -140,6 +141,9 @@ body {
 		.wishlist,
 		.budget,
 		.objectives{
+			display:flex;
+			flex-direction:column;
+			gap:2rem;
 			padding-inline:var(--space-inline-content);
 			padding-block:var(--space-block-content);
 			background: var(--glass-color);
@@ -153,6 +157,7 @@ body {
 
 		.wishlist{
 			grid-area: wishlist;
+			gap:2rem;
 			.header-wishlist{
 				display:flex;
 				justify-content: space-between;
@@ -208,15 +213,18 @@ body {
 		}
 		.budget{
 			grid-area: budget;
-			display:flex;
-			flex-direction:column;
-			gap:2rem;
 			.budget-row{
 				display:flex;
 				align-items:baseline;
 				column-gap: 1rem;
 				.budget-controls{
 					margin-left: auto;
+					.button-add-budget,
+					.button-remove-budget{
+					&:hover .icon{
+						color: var(--color-hover-button);
+					}
+				}
 				}
 			}
 			.budget-transactions{
@@ -230,26 +238,68 @@ body {
 				.transactions-header{
 					display:flex;
 					justify-content:space-between;
-					.budget-actions{
-						display:flex;
-						column-gap:1rem;
+					.transactions-actions{
+						.button-view-history{
+							&:hover .icon{
+								color: var(--color-hover-button);
+							}
+						}
 					}
 				}
-				.transaction-details{
-					background:rgba(0,0,0,0.3);
-					padding-inline:var(--space-inline-content);
-					padding-block:var(--space-block-content);
+				.user-transactions{
 					display:flex;
 					flex-direction:column;
-					border-radius:var(--border-radius-litle);
-				}
+					gap:1rem;
+					.transaction-details{
+						background:rgba(0,0,0,0.3);
+						padding-inline:var(--space-inline-content);
+						padding-block:var(--space-block-content);
+						display:flex;
+						flex-direction:column;
+						border-radius:var(--border-radius-litle);
+					}
+				}	
 			}
 		}
 		.objectives{
 			grid-area: objectives;
+			.objectives-header{
+				display:flex;
+				justify-content:space-between;
+				.button-add-objective{
+					&:hover .icon{
+						color: var(--color-hover-button);
+					}
+				}
+			}
+			.user-objectives{
+				display:flex;
+				flex-direction:column;
+				.objective{
+					background:rgba(0,0,0,0.2);
+					display:flex;
+					flex-direction:column;
+					padding-inline: var(--space-inline-content);
+					padding-block: var(--space-block-content);
+					border-radius:var(--border-radius-litle);
+					.name-objective{
+						margin-bottom:1rem;
+					}
+					.objective-bottom{
+						display:flex;
+						justify-content: space-between;
+						.button-edit-objective{
+							&:hover .icon{
+								color: var(--color-hover-button);
+							}
+						}
+					}
+				}
+			}
 		}
 	}
 
+	/*POP UPS*/
 	.app-dialog {
 		border: var(--glass-border);
 		border-radius: var(--border-radius-normal);
@@ -329,11 +379,8 @@ body {
 					background: transparent;
 					border:none;
 					outline: none;
-					&::placeholder {}
 				}
 		}
-		
-		.search-status {}
 		.search-status[hidden],
 		.search-results[hidden] {
 			display: none;
@@ -397,11 +444,21 @@ body {
 				row-gap:1rem;
 			}
 		}
-		.search-result {}
-		.search-result:hover {}
-		.search-result .game-cover {}
-		.search-result .game-info {}
-		.search-result .game-pricing{}
+	}
+
+	#add-budget-dialog{
+		.budget-form {
+			display: flex;
+			flex-direction:column;
+				input, 
+				select {
+					-webkit-appearance: none;
+					appearance: none;
+					background: var(--glass-color);
+					border:none;
+					outline: none;
+				}
+		}
 	}
 
 	/*@media (min-width: 60rem) {
@@ -421,6 +478,7 @@ body {
 .button-add-objective:hover,
 .button-cancel:hover,
 .button-confirm-logout:hover,
-.button-search-games:hover{
+.button-search-games:hover,
+.button-edit-objective:hover{
 	cursor: pointer;
 }

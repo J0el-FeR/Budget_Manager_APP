@@ -43,6 +43,10 @@
 			<path d="M3 3v5h5"/>
 			<path d="M12 7v5l4 2"/>
 		</symbol>
+		<symbol id="icon-edit" viewBox="0 0 24 24">
+			<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+			<path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>
+		</symbol>
 	</svg>
 	<!--HEADER-->
 	<header class="app-header">
@@ -89,10 +93,10 @@
 				<h2>Budget</h2>
 				<p class="budget-amount">Money</p>
 				<div class="budget-controls" role="group" aria-label="Budget actions">
-					<button type="button" class="button-add-budget" data-open-dialog="budget-dialog" data-mode="add">
+					<button type="button" class="button-add-budget" data-open-dialog="add-budget-dialog" data-mode="add">
 						<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-plus"/></svg>
 					</button>
-					<button type="button" class="button-add-budget" data-open-dialog="budget-dialog" data-mode="remove">
+					<button type="button" class="button-add-budget" data-open-dialog="remove-budget-dialog" data-mode="remove">
 						<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-minus"/></svg>
 					</button>
 				</div>
@@ -101,7 +105,7 @@
 				<div class="transactions-header">
 					<h3>Transactions</h3>
 					<div class="transactions-actions" role="group" aria-label="History actions">
-						<button type="button" class="button-add-budget" data-open-dialog="budget-dialog" data-mode="history">
+						<button type="button" class="button-view-history" data-open-dialog="budget-dialog" data-mode="history">
 							<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-history"/></svg>
 						</button>
 					</div>
@@ -109,10 +113,10 @@
 				<ul class="user-transactions">
 					<li class="transaction">
 						<div class="transaction-details">
-							<span class="type-transaction">Ex.: Adding Budget, Purchase, Transaction to Objective</span>
-							<strong class="name-transaction">Ex.: Budget, Hades 2</strong>
+							<span class="type-transaction">Purchase</span>
+							<strong class="name-transaction">Hades 2</strong>
 							<time class="date-transaction" datetime="2026-05-22">22/05/2026</time>
-							<span class="value-transaction">$100</span>
+							<span class="value-transaction">-100$</span>
 						</div>
 					</li>
 				</ul>
@@ -122,20 +126,27 @@
 		<section class="objectives">
 			<div class="objectives-header">
 				<h2>Objectives</h2>
-				<button type="button" class="button-add-objective" data-open-dialog="objectives-dialog">Add objective</button>
+				<button type="button" class="button-add-objective" data-open-dialog="add-objective-dialog" data-mode="add">
+					<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-plus"/></svg>
+				</button>
 			</div>
 			<ul class="user-objectives">
 				<li class="objective">
-					<span class="name-objective">Ex.: Money for GTA 6</span>
-					<strong class="value-objective">Ex.: 100$</strong>
-					<div class="objective-actions">
-						<button type="button" class="button-add-budget" data-open-dialog="objectives-actions-dialog" data-mode="add">More</button>
-						<button type="button" class="button-remove-budget" data-open-dialog="objectives-actions-dialog" data-mode="remove">Less</button>
+					<span class="name-objective">Money for GTA 6</span>
+					<strong class="value-objective">Objective: 100$</strong>
+					<div class="objective-bottom">
+						<strong class="value-current">Current: 0$</strong>
+						<div class="objective-actions">
+							<button type="button" class="button-edit-objective" aria-label="Edit objective" title="Edit objective" data-open-dialog="objectives-dialog">
+								<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-edit"/></svg>
+							</button>
+						</div>
 					</div>
 				</li>
 			</ul>
 		</section>
 	</main>
+	
 	<!--POP UPS-->
 	<dialog id="logout-dialog" class="app-dialog" aria-labelledby="logout-dialog-title">
 		<form method="dialog" class="dialog-content">
@@ -155,14 +166,31 @@
 		<p class="search-status" hidden></p>
 		<ul class="search-results" hidden></ul>
 	</dialog>
-	<dialog id="budget-dialog" class="app-dialog" aria-labelledby="budget-dialog-title">
-
-	</dialog>
-	<dialog id="history-dialog" class="app-dialog" aria-labelledby="history-dialog-title">
-
-	</dialog>
-	<dialog id="objectives-dialog" class="app-dialog" aria-labelledby="objectives-dialog-title">
-
+	<dialog id="add-budget-dialog" class="app-dialog" aria-label="add-budget-title">
+			<form class="budget-form">
+				<h2 id="add-budget-title">Add budget</h2>
+				<label>Type
+					<select name="tipo">
+						<option>Deposit</option>
+						<option>Salary</option>
+						<option>Gift</option>
+						<option>Sale</option>
+					</select>
+				</label>
+				<label>Name
+					<input type="text" name="nome" pattern=".*\S.*" required>
+				</label>
+				<label>Date
+					<input type="date" name="data" required>
+				</label>
+				<label>Value ($)
+					<input type="number" name="valor" min="0.01" step="0.01" required>
+				</label>
+				<div class="dialog-actions">
+					<button type="button" class="button-close-dialog">Cancel</button>
+					<button type="submit">Add</button>
+				</div>
+			</form>
 	</dialog>
 </body>
 </html>

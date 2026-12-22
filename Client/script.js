@@ -156,3 +156,59 @@ searchDialog.addEventListener('close', () => {
 	searchInput.value = '';
 	limpar();
 });
+
+// ---------- Add budget ----------
+const addBudgetDialog = document.getElementById('add-budget-dialog');
+const addBudgetForm = addBudgetDialog.querySelector('form');
+const budgetTotal = document.querySelector('.budget-amount');
+const listaTransacoes = document.querySelector('.user-transactions');
+
+let saldo = 0; // em cêntimos
+budgetTotal.textContent = formatarDolares(saldo);
+
+function formatarDolares(centimos) {
+	return `${(centimos / 100).toFixed(2)}$`;
+}
+
+function criarTransacao(tipo, nome, data, centimos) {
+	const li = document.createElement('li');
+	li.className = 'transaction';
+	const detalhes = document.createElement('div');
+	detalhes.className = 'transaction-details';
+
+	const campos = [
+		['span', 'type-transaction', tipo],
+		['strong', 'name-transaction', nome],
+		['time', 'date-transaction', data.split('-').reverse().join('/')],
+		['span', 'value-transaction', `${centimos > 0 ? '+' : ''}${formatarDolares(centimos)}`],
+	];
+
+	for (const [tag, classe, texto] of campos) {
+		const elemento = document.createElement(tag);
+		elemento.className = classe;
+		elemento.textContent = texto;
+		if (tag === 'time') elemento.dateTime = data;
+		detalhes.append(elemento);
+	}
+
+	li.append(detalhes);
+	return li;
+}
+
+// Ao abrir: limpa o formulário e põe a data de hoje
+document.querySelector('[data-open-dialog="add-budget-dialog"]').addEventListener('click', () => {
+	addBudgetForm.reset();
+	addBudgetForm.elements.data.value = new Date().toLocaleDateString('sv-SE');
+});
+
+addBudgetForm.addEventListener('submit', (e) => {
+	e.preventDefault();
+
+	const { tipo, nome, data, valor } = addBudgetForm.elements;
+	const centimos = Math.round(Number(valor.value) * 100);
+
+	saldo += centimos;
+	budgetTotal.textContent = formatarDolares(saldo);
+	listaTransacoes.prepend(criarTransacao(tipo.value, nome.value.trim(), data.value, centimos));
+	addBudgetDialog.close();
+});
