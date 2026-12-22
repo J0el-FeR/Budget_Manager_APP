@@ -668,6 +668,25 @@ body {
                 border-radius: var(--border-radius-little);
                 outline: none;
             }
+
+            select {
+                -webkit-appearance: auto;
+                appearance: auto;
+                color: white;
+                color-scheme: dark;
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                cursor: pointer;
+
+                option {
+                    color: white;
+                    background-color: #242126;
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--color-hover-button);
+                    outline-offset: 2px;
+                }
+            }
         }
 
         .button-add-budget,
