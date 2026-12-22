@@ -148,26 +148,19 @@ searchDialog.addEventListener('close', () => {
 	clearSearch()
 })
 
-// Add and Remove Budget
-document.querySelectorAll('#remove-budget-dialog').forEach((dialog) => {
-	const form = dialog.querySelector('form')
-
-	form.addEventListener('submit', (e) => {
-		e.preventDefault() // prevent page reload
-		dialog.close()
-	})
-
-	dialog.addEventListener('close', () => form.reset())
-})
-
 const addBudgetDialog = document.getElementById('add-budget-dialog')
 const addBudgetForm = addBudgetDialog.querySelector('form')
 const addBudgetMessage = document.getElementById('add-budget-message')
 const transactionList = document.querySelector('.user-transactions')
+const removeTransactionDialog = document.getElementById('remove-transaction-dialog')
+const removeTransactionMessage = document.getElementById('remove-transaction-message')
+const confirmRemoveTransactionButton = document.querySelector('.button-confirm-remove-transaction')
+let transactionToRemove = null
 
-function appendTransaction(name, date, value) {
+function appendTransaction(id, name, date, value) {
 	const transaction = document.createElement('li')
 	transaction.className = 'transaction'
+	transaction.dataset.transactionId = id
 
 	const details = document.createElement('div')
 	details.className = 'transaction-details'
@@ -192,10 +185,70 @@ function appendTransaction(name, date, value) {
 		maximumFractionDigits: 2
 	})}$`
 
-	details.append(type, transactionName, transactionDate, transactionValue)
+	const removeButton = document.createElement('button')
+	removeButton.type = 'button'
+	removeButton.className = 'button-remove-transaction'
+	removeButton.setAttribute('aria-label', 'Remove transaction')
+	removeButton.title = 'Remove transaction'
+	removeButton.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-minus"/></svg>'
+
+	details.append(type, transactionName, transactionDate, transactionValue, removeButton)
 	transaction.append(details)
-	transactionList.append(transaction)
+	transactionList.prepend(transaction)
 }
+
+transactionList.addEventListener('click', (event) => {
+	const removeButton = event.target.closest('.button-remove-transaction')
+	if (!removeButton) return
+
+	transactionToRemove = removeButton.closest('.transaction')
+	removeTransactionMessage.textContent = ''
+	removeTransactionDialog.showModal()
+})
+
+confirmRemoveTransactionButton.addEventListener('click', async () => {
+	if (!transactionToRemove) return
+
+	const sessionToken = localStorage.getItem('sessionToken')
+	if (!sessionToken) {
+		removeTransactionMessage.textContent = 'Please log in to remove a transaction.'
+		return
+	}
+
+	confirmRemoveTransactionButton.disabled = true
+
+	try {
+		const response = await fetch('http://10.17.0.219:3000/budget/remove', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json'
+			},
+			body: JSON.stringify({
+				token: sessionToken,
+				transactionId: transactionToRemove.dataset.transactionId
+			})
+		})
+
+		const data = await response.json()
+		if (!response.ok) {
+			removeTransactionMessage.textContent = data.message
+			return
+		}
+
+		transactionToRemove.remove()
+		removeTransactionDialog.close()
+	} catch (error) {
+		console.error('Error removing budget transaction:', error)
+		removeTransactionMessage.textContent = 'Could not remove the transaction. Please try again.'
+	} finally {
+		confirmRemoveTransactionButton.disabled = false
+	}
+})
+
+removeTransactionDialog.addEventListener('close', () => {
+	transactionToRemove = null
+	removeTransactionMessage.textContent = ''
+})
 
 addBudgetForm.addEventListener('submit', async (event) => {
 	event.preventDefault()
@@ -230,6 +283,7 @@ addBudgetForm.addEventListener('submit', async (event) => {
 		}
 
 		appendTransaction(
+			data.transactionId,
 			String(formData.get('name')).trim(),
 			String(formData.get('date')),
 			Number(formData.get('value'))
