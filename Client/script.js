@@ -152,103 +152,113 @@ const addBudgetDialog = document.getElementById('add-budget-dialog')
 const addBudgetForm = addBudgetDialog.querySelector('form')
 const addBudgetMessage = document.getElementById('add-budget-message')
 const transactionList = document.querySelector('.user-transactions')
-const removeTransactionDialog = document.getElementById('remove-transaction-dialog')
-const removeTransactionMessage = document.getElementById('remove-transaction-message')
-const confirmRemoveTransactionButton = document.querySelector('.button-confirm-remove-transaction')
-let transactionToRemove = null
+const budgetAmountDisplay = document.querySelector('.budget-amount')
+const budgetStatus = document.getElementById('budget-status')
+const transactionTypeSelect = document.getElementById('budget-transaction-type')
+const budgetActionField = document.getElementById('budget-action-field')
+const budgetActionSelect = budgetActionField.querySelector('select')
+let budgetTransactions = []
 
-function appendTransaction(id, name, date, value) {
-	const transaction = document.createElement('li')
-	transaction.className = 'transaction'
-	transaction.dataset.transactionId = id
+function getTransactionChangeInCents(transaction) {
+	const valueInCents = Math.round(Number(transaction.value) * 100)
+	return transaction.type === 'budget' && transaction.action === 'add'
+		? valueInCents
+		: -valueInCents
+}
+
+function formatDollars(valueInCents) {
+	return `${(valueInCents / 100).toLocaleString('en-US', {
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2
+	})}$`
+}
+
+function createTransactionElement(transaction) {
+	const item = document.createElement('li')
+	item.className = 'transaction'
 
 	const details = document.createElement('div')
 	details.className = 'transaction-details'
 
 	const type = document.createElement('span')
 	type.className = 'type-transaction'
-	type.textContent = 'Purchase'
+	type.textContent = transaction.type === 'purchase'
+		? 'Purchase'
+		: transaction.action === 'add'
+			? 'Budget added'
+			: 'Budget removed'
 
 	const transactionName = document.createElement('strong')
 	transactionName.className = 'name-transaction'
-	transactionName.textContent = name
+	transactionName.textContent = transaction.name
 
 	const transactionDate = document.createElement('time')
 	transactionDate.className = 'date-transaction'
-	transactionDate.dateTime = date
-	const [year, month, day] = date.split('-')
+	transactionDate.dateTime = transaction.date
+	const [year, month, day] = transaction.date.split('-')
 	transactionDate.textContent = `${day}/${month}/${year}`
 
+	const changeInCents = getTransactionChangeInCents(transaction)
 	const transactionValue = document.createElement('span')
 	transactionValue.className = 'value-transaction'
-	transactionValue.textContent = `-${Number(value).toLocaleString('en-US', {
-		maximumFractionDigits: 2
-	})}$`
+	const sign = changeInCents < 0 ? '-' : '+'
+	transactionValue.textContent = `${sign}${formatDollars(Math.abs(changeInCents))}`
 
-	const removeButton = document.createElement('button')
-	removeButton.type = 'button'
-	removeButton.className = 'button-remove-transaction'
-	removeButton.setAttribute('aria-label', 'Remove transaction')
-	removeButton.title = 'Remove transaction'
-	removeButton.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-minus"/></svg>'
-
-	details.append(type, transactionName, transactionDate, transactionValue, removeButton)
-	transaction.append(details)
-	transactionList.prepend(transaction)
+	details.append(type, transactionName, transactionDate, transactionValue)
+	item.append(details)
+	return item
 }
 
-transactionList.addEventListener('click', (event) => {
-	const removeButton = event.target.closest('.button-remove-transaction')
-	if (!removeButton) return
+function renderBudgetTransactions(transactions) {
+	budgetTransactions = transactions
+	transactionList.replaceChildren(
+		...budgetTransactions.map(createTransactionElement)
+	)
 
-	transactionToRemove = removeButton.closest('.transaction')
-	removeTransactionMessage.textContent = ''
-	removeTransactionDialog.showModal()
-})
+	const budgetInCents = budgetTransactions.reduce(
+		(total, transaction) => total + getTransactionChangeInCents(transaction),
+		0
+	)
+	budgetAmountDisplay.textContent = formatDollars(budgetInCents)
+}
 
-confirmRemoveTransactionButton.addEventListener('click', async () => {
-	if (!transactionToRemove) return
-
+async function loadBudgetTransactions() {
 	const sessionToken = localStorage.getItem('sessionToken')
-	if (!sessionToken) {
-		removeTransactionMessage.textContent = 'Please log in to remove a transaction.'
-		return
-	}
+	if (!sessionToken) return
 
-	confirmRemoveTransactionButton.disabled = true
-
+	budgetStatus.textContent = ''
 	try {
-		const response = await fetch('http://10.17.0.219:3000/budget/remove', {
+		const response = await fetch('http://10.17.0.219:3000/budget/list', {
 			method: 'POST',
 			headers: {
 				'content-type': 'application/json'
 			},
 			body: JSON.stringify({
-				token: sessionToken,
-				transactionId: transactionToRemove.dataset.transactionId
+				token: sessionToken
 			})
 		})
 
 		const data = await response.json()
 		if (!response.ok) {
-			removeTransactionMessage.textContent = data.message
+			budgetStatus.textContent = data.message
 			return
 		}
 
-		transactionToRemove.remove()
-		removeTransactionDialog.close()
+		renderBudgetTransactions(data.transactions)
 	} catch (error) {
-		console.error('Error removing budget transaction:', error)
-		removeTransactionMessage.textContent = 'Could not remove the transaction. Please try again.'
-	} finally {
-		confirmRemoveTransactionButton.disabled = false
+		console.error('Error loading budget transactions:', error)
+		budgetStatus.textContent = 'Could not load transactions. Please try again.'
 	}
-})
+}
 
-removeTransactionDialog.addEventListener('close', () => {
-	transactionToRemove = null
-	removeTransactionMessage.textContent = ''
-})
+function updateBudgetActionVisibility() {
+	const isBudget = transactionTypeSelect.value === 'budget'
+	budgetActionField.hidden = !isBudget
+	budgetActionSelect.disabled = !isBudget
+}
+
+transactionTypeSelect.addEventListener('change', updateBudgetActionVisibility)
+updateBudgetActionVisibility()
 
 addBudgetForm.addEventListener('submit', async (event) => {
 	event.preventDefault()
@@ -260,6 +270,14 @@ addBudgetForm.addEventListener('submit', async (event) => {
 	}
 
 	const formData = new FormData(addBudgetForm)
+	const type = String(formData.get('type'))
+	const transaction = {
+		type: type,
+		action: type === 'budget' ? formData.get('action') : null,
+		name: String(formData.get('name')).trim(),
+		date: String(formData.get('date')),
+		value: Number(formData.get('value'))
+	}
 
 	try {
 		const response = await fetch('http://10.17.0.219:3000/budget', {
@@ -269,10 +287,7 @@ addBudgetForm.addEventListener('submit', async (event) => {
 			},
 			body: JSON.stringify({
 				token: sessionToken,
-				to: formData.get('to'),
-				name: String(formData.get('name')).trim(),
-				date: formData.get('date'),
-				value: Number(formData.get('value'))
+				...transaction
 			})
 		})
 
@@ -282,12 +297,7 @@ addBudgetForm.addEventListener('submit', async (event) => {
 			return
 		}
 
-		appendTransaction(
-			data.transactionId,
-			String(formData.get('name')).trim(),
-			String(formData.get('date')),
-			Number(formData.get('value'))
-		)
+		renderBudgetTransactions([data.transaction, ...budgetTransactions])
 		addBudgetDialog.close()
 	} catch (error) {
 		console.error('Error saving budget transaction:', error)
@@ -298,6 +308,7 @@ addBudgetForm.addEventListener('submit', async (event) => {
 addBudgetDialog.addEventListener('close', () => {
 	addBudgetForm.reset()
 	addBudgetMessage.textContent = ''
+	updateBudgetActionVisibility()
 })
 
 // Objectives
@@ -339,6 +350,7 @@ function showApp(username) {
     checkMessage.textContent = ''
 	authView.hidden = true
     appView.hidden = false
+    loadBudgetTransactions()
 }
 
 function showLogin() {
@@ -347,6 +359,8 @@ function showLogin() {
 	authView.hidden = false
     loginSection.hidden = false
     registerSection.hidden = true
+    renderBudgetTransactions([])
+    budgetStatus.textContent = ''
 }
 
 registerForm.addEventListener('submit', async function (event) {

@@ -138,7 +138,7 @@
 			<section class="budget">
 				<div class="budget-row">
 					<h2>Budget</h2>
-					<p class="budget-amount">Money</p>
+					<p class="budget-amount">0$</p>
 					<div class="budget-controls" role="group" aria-label="Budget actions">
 						<button type="button" class="button-add-budget" data-open-dialog="add-budget-dialog" data-mode="add">
 							<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-plus"/></svg>
@@ -154,6 +154,7 @@
 							</button>
 						</div>
 					</div>
+					<p id="budget-status" role="status" aria-live="polite"></p>
 					<ul class="user-transactions"></ul>
 				</div>
 			</section>
@@ -209,10 +210,16 @@
 		<form class="budget-form">
 			<h2 id="add-budget-title">Add budget</h2>
 			<p id="add-budget-message" role="status" aria-live="polite"></p>
-			<label>Add to
-				<select name="to">
-					<option>Objective</option>
-					<option>Budget</option>
+			<label>Type
+				<select name="type" id="budget-transaction-type">
+					<option value="budget">Budget</option>
+					<option value="purchase">Purchase</option>
+				</select>
+			</label>
+			<label id="budget-action-field">Budget action
+				<select name="action">
+					<option value="add">Add</option>
+					<option value="remove">Remove</option>
 				</select>
 			</label>
 			<label>Name
@@ -229,18 +236,6 @@
 				<button type="submit" class="button-add-budget">Add</button>
 			</div>
 		</form>
-	</dialog>
-
-	<dialog id="remove-transaction-dialog" class="app-dialog" aria-labelledby="remove-transaction-title">
-		<div class="dialog-content">
-			<h2 id="remove-transaction-title">Remove transaction</h2>
-			<p>Are you sure?</p>
-			<p id="remove-transaction-message" role="status" aria-live="polite"></p>
-			<div class="dialog-actions">
-				<button type="button" class="button-cancel">No</button>
-				<button type="button" class="button-confirm-remove-transaction">Yes</button>
-			</div>
-		</div>
 	</dialog>
 
 	<dialog id="add-objective-dialog" class="app-dialog" aria-labelledby="add-objective-title">

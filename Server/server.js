@@ -1,7 +1,6 @@
 
 const http = require('http')
 const crypto = require('crypto')
-const { ObjectId } = require('mongodb')
 const { databaseConnection } = require('./database')
 
 // Store active login sessions
@@ -88,6 +87,41 @@ async function startServer() {
                     return
                 }
 
+                // LIST BUDGET TRANSACTIONS
+                if (request.url === '/budget/list' && request.method === 'POST') {
+
+                    const data = await readRequestBody(request)
+                    const session = sessions.get(data.token)
+
+                    if (!session) {
+                        sendJson(response, 401, {
+                            message: 'Not logged in!'
+                        })
+                        return
+                    }
+
+                    const transactions = await budget.find({
+                        userId: session.userId
+                    }).sort({
+                        createdAt: -1,
+                        _id: -1
+                    }).toArray()
+
+                    sendJson(response, 200, {
+                        transactions: transactions.map(function (transaction) {
+                            return {
+                                type: transaction.type,
+                                action: transaction.action,
+                                name: transaction.name,
+                                date: transaction.date,
+                                value: transaction.value
+                            }
+                        })
+                    })
+
+                    return
+                }
+
                 // ADD BUDGET TRANSACTION
                 if (request.url === '/budget' && request.method === 'POST') {
 
@@ -109,7 +143,8 @@ async function startServer() {
                         : ''
                     const dateValue = new Date(date + 'T00:00:00.000Z')
                     const value = Number(transaction.value)
-                    const destination = transaction.to
+                    const type = transaction.type
+                    const action = transaction.action
                     const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date)
                         && !Number.isNaN(dateValue.getTime())
                         && dateValue.toISOString().slice(0, 10) === date
@@ -119,7 +154,11 @@ async function startServer() {
                         || !validDate
                         || !Number.isFinite(value)
                         || value <= 0
-                        || !['Objective', 'Budget'].includes(destination)
+                        || !['budget', 'purchase'].includes(type)
+                        || (
+                            type === 'budget'
+                            && !['add', 'remove'].includes(action)
+                        )
                     ) {
                         sendJson(response, 400, {
                             message: 'Please provide valid transaction details!'
@@ -127,60 +166,23 @@ async function startServer() {
                         return
                     }
 
-                    const result = await budget.insertOne({
-                        userId: session.userId,
-                        to: destination,
+                    const savedTransaction = {
+                        type: type,
+                        action: type === 'budget' ? action : null,
                         name: name,
                         date: date,
-                        value: value,
+                        value: value
+                    }
+
+                    await budget.insertOne({
+                        userId: session.userId,
+                        ...savedTransaction,
                         createdAt: new Date()
                     })
 
                     sendJson(response, 201, {
                         message: 'Transaction added successfully!',
-                        transactionId: result.insertedId.toString()
-                    })
-
-                    return
-                }
-
-                // REMOVE BUDGET TRANSACTION
-                if (request.url === '/budget/remove' && request.method === 'POST') {
-
-                    const transaction = await readRequestBody(request)
-                    const session = sessions.get(transaction.token)
-
-                    if (!session) {
-                        sendJson(response, 401, {
-                            message: 'Not logged in!'
-                        })
-                        return
-                    }
-
-                    if (
-                        typeof transaction.transactionId !== 'string'
-                        || !ObjectId.isValid(transaction.transactionId)
-                    ) {
-                        sendJson(response, 400, {
-                            message: 'Invalid transaction!'
-                        })
-                        return
-                    }
-
-                    const result = await budget.deleteOne({
-                        _id: new ObjectId(transaction.transactionId),
-                        userId: session.userId
-                    })
-
-                    if (result.deletedCount === 0) {
-                        sendJson(response, 404, {
-                            message: 'Transaction not found!'
-                        })
-                        return
-                    }
-
-                    sendJson(response, 200, {
-                        message: 'Transaction removed successfully!'
+                        transaction: savedTransaction
                     })
 
                     return
