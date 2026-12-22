@@ -433,12 +433,8 @@ body {
                             top: var(--space-block-content);
                             right: var(--space-inline-content);
 
-                            .icon {
-                                color: rgba(255, 0, 0, 0.7);
-                            }
-
                             &:hover .icon {
-                                color: rgb(255, 0, 0);
+                                color: var(--color-hover-button);
                             }
                         }
                     }
@@ -545,15 +541,16 @@ body {
 
             .dialog-actions {
                 display: flex;
-                justify-content: space-between;
+                justify-content: flex-start;
+                gap: 1rem;
             }
 
             .button-cancel,
             .button-confirm-remove-transaction {
                 font-weight: var(--font-weight-semibold);
                 border-radius: var(--border-radius-little);
-                padding-inline: var(--space-inline-content);
-                padding-block: var(--space-block-content);
+                padding-inline: 1.25rem;
+                padding-block: 0.75rem;
                 transition: background 0.2s ease;
             }
 
