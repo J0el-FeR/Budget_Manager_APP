@@ -4,7 +4,6 @@ const crypto = require('crypto')
 const { ObjectId } = require('mongodb')
 const { databaseConnection } = require('./database')
 
-// Store active login sessions
 const sessions = new Map()
 
 
