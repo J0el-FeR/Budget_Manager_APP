@@ -15,6 +15,7 @@
 <body>
 	<!-- LOGIN / REGISTER -->
 	<section id="authView">
+	<section id="registerSection" hidden>
 		<h1>Welcome to the Budget Manager</h1>
 
 		<h2>Create an Account</h2>
@@ -30,10 +31,14 @@
 			<input type="password" id="password" required minlength="5">
 
 			<button type="submit" class="button-create-account">Create Account</button>
+			<p class="alt auth-switch">Already registered? <a href="#" data-show="login">Login</a></p>
+
 		</form>
 
 		<p id="checkMessage"></p>
 
+	</section>
+		<section id="loginSection">
 		<h2>Login</h2>
 
 		<form id="login">
@@ -43,12 +48,12 @@
 			<label for="loginPassword">Password:</label>
 			<input type="password" id="loginPassword" required>
 
-			<button type="submit">Login</button>
+			<button type="submit" class="button-login">Login</button>
 		</form>
-
+			<p class="alt auth-switch">New here? <a href="#" data-show="signup">Create an account</a></p>
 		<p id="loginMessage"></p>
 	</section>
-
+	</section>
 	<!-- Icons -->
 	<svg hidden>
 		<symbol id="icon-logout" viewBox="0 0 24 24">

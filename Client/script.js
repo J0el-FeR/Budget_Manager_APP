@@ -181,19 +181,32 @@ const loginMessage = document.getElementById('loginMessage')
 
 const authView = document.getElementById('authView')
 const appView = document.getElementById('appView')
+const loginSection = document.getElementById('loginSection')
+const registerSection = document.getElementById('registerSection')
+
+document.querySelectorAll('[data-show]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+        event.preventDefault()
+        const showSignup = link.dataset.show === 'signup'
+        loginSection.hidden = showSignup
+        registerSection.hidden = !showSignup
+    })
+})
 
 function showApp(username) {
     document.querySelector('.user-name').textContent = username
     loginMessage.textContent = ''
     checkMessage.textContent = ''
-    authView.hidden = true
+	authView.hidden = true
     appView.hidden = false
 }
 
 function showLogin() {
     document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close())
     appView.hidden = true
-    authView.hidden = false
+	authView.hidden = false
+    loginSection.hidden = false
+    registerSection.hidden = true
 }
 
 registerForm.addEventListener('submit', async function (event) {
