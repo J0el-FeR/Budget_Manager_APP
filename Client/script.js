@@ -62,7 +62,9 @@ function createGameCard(game) {
 	const inWishlist = wishlist.some((entry) => String(entry.id) === String(game.id))
 	button.classList.toggle('is-active', inWishlist)
 	button.setAttribute('aria-pressed', String(inWishlist))
-	button.title = inWishlist ? 'Remove from wishlist' : 'Add to wishlist'
+	button.title = inWishlist
+		? 'Added to wishlist - click to remove'
+		: 'Add to wishlist'
 	button.setAttribute(
 		'aria-label',
 		`${inWishlist ? 'Remove' : 'Add'} ${game.name} ${inWishlist ? 'from' : 'to'} wishlist`
@@ -207,12 +209,12 @@ function createWishlistCard(game) {
 	title.className = 'game-title'
 	title.textContent = game.name
 
+	const priceRow = document.createElement('div')
+	priceRow.className = 'price-row'
+
 	const priceLabel = document.createElement('span')
 	priceLabel.className = 'price-label'
 	priceLabel.textContent = 'Current price'
-
-	const priceRow = document.createElement('div')
-	priceRow.className = 'price-row'
 
 	const price = document.createElement('strong')
 	price.className = 'game-price'
@@ -227,9 +229,9 @@ function createWishlistCard(game) {
 	removeButton.title = 'Remove from wishlist'
 	removeButton.innerHTML = '<svg class="icon" aria-hidden="true" width="18" height="18"><use href="#icon-minus"/></svg>'
 
-	priceRow.append(price, removeButton)
-	info.append(title, priceLabel, priceRow)
-	item.append(img, info)
+	priceRow.append(priceLabel, price)
+	info.append(title)
+	item.append(img, info, priceRow, removeButton)
 	return item
 }
 
@@ -245,7 +247,9 @@ function refreshSearchWishlistButtons() {
 		)
 		button.classList.toggle('is-active', inWishlist)
 		button.setAttribute('aria-pressed', String(inWishlist))
-		button.title = inWishlist ? 'Remove from wishlist' : 'Add to wishlist'
+		button.title = inWishlist
+			? 'Added to wishlist - click to remove'
+			: 'Add to wishlist'
 		button.setAttribute(
 			'aria-label',
 			`${inWishlist ? 'Remove' : 'Add'} ${result.querySelector('.game-title').textContent} ${inWishlist ? 'from' : 'to'} wishlist`

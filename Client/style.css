@@ -324,12 +324,18 @@ body {
                 overflow-y: auto;
 
                 .game-card {
+                    position: relative;
                     display: grid;
-                    grid-template-columns: 6rem minmax(0, 1fr) auto;
-                    grid-template-areas: "cover info remove";
-                    align-items: center;
-                    gap: 0.75rem 1rem;
-                    border: 1px solid white;
+                    grid-template-columns: 6rem minmax(0, 1fr);
+                    grid-template-areas:
+                        "cover info"
+                        "price info";
+                    align-items: start;
+                    gap: 0.5rem 1rem;
+                    padding: 0.75rem;
+                    border: var(--glass-border);
+                    border-radius: var(--border-radius-normal);
+                    background: var(--glass-color);
 
                     .game-cover {
                         grid-area: cover;
@@ -345,24 +351,41 @@ body {
                         grid-area: info;
                         display: flex;
                         flex-direction: column;
-                        row-gap: 0.5rem;
                         min-width: 0;
+                        padding-right: 2rem;
                         overflow-wrap: anywhere;
-                        border: 1px solid white;
                     }
 
                     .price-row {
+                        grid-area: price;
                         display: flex;
-                        align-items: center;
-                        gap: 0.75rem; /* button sits right next to the price */
+                        flex-direction: column;
+                        row-gap: 0.25rem;
+                        min-width: 0;
+                    }
+
+                    .button-remove-wishlist-game {
+                        position: absolute;
+                        top: 0.5rem;
+                        right: 0.5rem;
+                        display: grid;
+                        width: 2rem;
+                        height: 2rem;
+                        place-items: center;
+                        border-radius: 50%;
+
+                        &:hover .icon {
+                            color: var(--color-hover-button);
+                        }
                     }
 
                     @container (max-width: 18rem) {
-                        grid-template-columns: minmax(0, 1fr);
-                        grid-template-areas:
-							"cover"
-							"info";
-                        justify-items: start;
+                        grid-template-columns: 4.5rem minmax(0, 1fr);
+                        gap: 0.5rem;
+
+                        .game-cover {
+                            width: 4.5rem;
+                        }
                     }
                 }
             }
