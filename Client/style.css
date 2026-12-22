@@ -67,7 +67,7 @@ body {
 		font-family:var(--font);
 		display: flex;
 		flex-direction: column;
-		width: min(260px, 90vw);   /* largura do bloco */
+		width: min(400px, 90vw);   /* largura do bloco */
     	font-size: 0.875rem;       /* texto mais pequeno */
 		gap:2rem;
 		margin: 0 auto;      /* centra o bloco na horizontal */
@@ -82,12 +82,16 @@ body {
 			display: flex;
 			flex-direction: column;
 			gap: 0.25rem;
-		}
-		input,
-		button{
-			font: inherit;
-			padding: 0.35rem 0.5rem;
-			box-sizing: border-box;
+			input,
+			button{
+				background: var(--glass-color);
+				border:none;
+				font: inherit;
+				padding: 0.35rem 0.5rem;
+			}
+			.button-create-account{
+				padding-block:var(--space-block-content);
+			}
 		}
 	}
 
