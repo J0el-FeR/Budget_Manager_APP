@@ -14,7 +14,7 @@ document.querySelectorAll('.app-dialog:not(#search-dialog)').forEach((dialog) =>
 });
 
 // ---------- Botões "Fechar" ----------
-document.querySelectorAll('.button-close-dialog').forEach((button) => {
+document.querySelectorAll('.button-close-dialog, .button-cancel').forEach((button) => {
 	button.addEventListener('click', () => button.closest('dialog').close());
 });
 
@@ -157,58 +157,26 @@ searchDialog.addEventListener('close', () => {
 	limpar();
 });
 
-// ---------- Add budget ----------
-const addBudgetDialog = document.getElementById('add-budget-dialog');
-const addBudgetForm = addBudgetDialog.querySelector('form');
-const budgetTotal = document.querySelector('.budget-amount');
-const listaTransacoes = document.querySelector('.user-transactions');
+//Add and Remove Budget
+document.querySelectorAll('#add-budget-dialog, #remove-budget-dialog').forEach((dialog) => {
+	const form = dialog.querySelector('form');
 
-let saldo = 0; // em cêntimos
-budgetTotal.textContent = formatarDolares(saldo);
+	form.addEventListener('submit', (e) => {
+		e.preventDefault(); // evita que a página recarregue
+		dialog.close();
+	});
 
-function formatarDolares(centimos) {
-	return `${(centimos / 100).toFixed(2)}$`;
-}
-
-function criarTransacao(tipo, nome, data, centimos) {
-	const li = document.createElement('li');
-	li.className = 'transaction';
-	const detalhes = document.createElement('div');
-	detalhes.className = 'transaction-details';
-
-	const campos = [
-		['span', 'type-transaction', tipo],
-		['strong', 'name-transaction', nome],
-		['time', 'date-transaction', data.split('-').reverse().join('/')],
-		['span', 'value-transaction', `${centimos > 0 ? '+' : ''}${formatarDolares(centimos)}`],
-	];
-
-	for (const [tag, classe, texto] of campos) {
-		const elemento = document.createElement(tag);
-		elemento.className = classe;
-		elemento.textContent = texto;
-		if (tag === 'time') elemento.dateTime = data;
-		detalhes.append(elemento);
-	}
-
-	li.append(detalhes);
-	return li;
-}
-
-// Ao abrir: limpa o formulário e põe a data de hoje
-document.querySelector('[data-open-dialog="add-budget-dialog"]').addEventListener('click', () => {
-	addBudgetForm.reset();
-	addBudgetForm.elements.data.value = new Date().toLocaleDateString('sv-SE');
+	dialog.addEventListener('close', () => form.reset());
 });
 
-addBudgetForm.addEventListener('submit', (e) => {
-	e.preventDefault();
+//Objectives
+document.querySelectorAll('#remove-objective-dialog, #add-objective-dialog').forEach((dialog) => {
+	const form = dialog.querySelector('form');
 
-	const { tipo, nome, data, valor } = addBudgetForm.elements;
-	const centimos = Math.round(Number(valor.value) * 100);
+	form.addEventListener('submit', (e) => {
+		e.preventDefault(); // evita que a página recarregue
+		dialog.close();
+	});
 
-	saldo += centimos;
-	budgetTotal.textContent = formatarDolares(saldo);
-	listaTransacoes.prepend(criarTransacao(tipo.value, nome.value.trim(), data.value, centimos));
-	addBudgetDialog.close();
+	dialog.addEventListener('close', () => form.reset());
 });

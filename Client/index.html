@@ -169,12 +169,10 @@
 	<dialog id="add-budget-dialog" class="app-dialog" aria-label="add-budget-title">
 			<form class="budget-form">
 				<h2 id="add-budget-title">Add budget</h2>
-				<label>Type
-					<select name="tipo">
-						<option>Deposit</option>
-						<option>Salary</option>
-						<option>Gift</option>
-						<option>Sale</option>
+				<label>Add to
+					<select name="to">
+						<option>Objective</option>
+						<option>Budget</option>
 					</select>
 				</label>
 				<label>Name
@@ -187,10 +185,49 @@
 					<input type="number" name="valor" min="0.01" step="0.01" required>
 				</label>
 				<div class="dialog-actions">
-					<button type="button" class="button-close-dialog">Cancel</button>
-					<button type="submit">Add</button>
+					<button type="button" class="button-cancel">Cancel</button>
+					<button type="submit" class="button-add-budget">Add</button>
 				</div>
 			</form>
+	</dialog>
+	<dialog id="remove-budget-dialog" class="app-dialog" aria-label="remove-budget-title">
+		<form class="budget-form">
+			<h2 id="remove-budget-title">Remove budget</h2>
+			<label>Remove from
+				<select name="from">
+					<option>Objective</option>
+					<option>Budget</option>
+				</select>
+			</label>
+			<label>Name
+				<input type="text" name="nome" pattern=".*\S.*" required>
+			</label>
+			<label>Date
+				<input type="date" name="data" required>
+			</label>
+			<label>Value ($)
+				<input type="number" name="valor" min="0.01" step="0.01" required>
+			</label>
+			<div class="dialog-actions">
+				<button type="button" class="button-cancel">Cancel</button>
+				<button type="submit" class="button-remove-budget">Remove</button>
+			</div>
+		</form>
+	</dialog>
+	<dialog id="add-objective-dialog" class="app-dialog" aria-label="add-objective-title">
+		<form class="objective-form">
+			<h2 id="add-objective-title">Add objective</h2>
+			<label>Name
+				<input type="text" name="nome" pattern=".*\S.*" required>
+			</label>
+			<label>Objective
+				<input type="number" name="valor" min="0.01" step="0.01" required>
+			</label>
+			<div class="dialog-actions">
+				<button type="button" class="button-cancel">Cancel</button>
+				<button type="submit" class="button-add-objective">Add</button>
+			</div>
+		</form>
 	</dialog>
 </body>
 </html>

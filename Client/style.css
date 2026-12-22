@@ -27,7 +27,9 @@ symbol * {
 .button-confirm-logout,
 .button-search-games,
 .button-add-wishlist-game,
-.button-edit-objective{
+.button-edit-objective,
+.button-add-budget,
+.button-remove-budget{
 	background:none;
 	border:none;
 }
@@ -446,19 +448,102 @@ body {
 		}
 	}
 
-	#add-budget-dialog{
+	#add-budget-dialog[open],
+	#remove-budget-dialog[open]{
+		display:flex;
+		flex-direction:column;
 		.budget-form {
 			display: flex;
 			flex-direction:column;
-				input, 
-				select {
-					-webkit-appearance: none;
-					appearance: none;
-					background: var(--glass-color);
-					border:none;
-					outline: none;
-				}
+			gap:1rem;
+			input,
+			select {
+				-webkit-appearance: none;
+				appearance: none;
+				background: rgba(255,255,255,0.05);
+				padding-inline:var(--space-inline-content);
+				padding-block:var(--space-block-content);
+				border:none;
+				border-radius:var(--border-radius-litle);
+				outline: none;
+			}
 		}
+		.button-add-budget,
+		.button-remove-budget,
+		.button-cancel{
+			font-weight:var(--font-weight-semibold);
+			border-radius:var(--border-radius-litle);
+			padding-inline:var(--space-inline-content);
+			padding-block:var(--space-block-content);
+			transition: background 0.2s ease;
+		}
+		.button-cancel{
+			background: rgba(255, 255, 255,0.6);
+			color:black;
+			&:hover{
+				background: rgba(255,255,255);
+			}
+		}
+	}
+	#add-budget-dialog[open]{
+		.button-add-budget{
+			background:rgba(0,255,0,0.7);
+			&:hover{
+				background:rgba(0,255,0,1);
+			}
+		}
+	}
+	#remove-budget-dialog[open]{
+		.button-remove-budget{
+			background:rgba(200,0,0,0.5);
+			&:hover{
+				background:rgba(200,0,0,1);
+			}
+		}
+	}
+
+	#add-objective-dialog[open]{
+		display:flex;
+		flex-direction:column;
+		.objective-form {
+			display: flex;
+			flex-direction:column;
+			gap:1rem;
+			input,
+			select {
+				-webkit-appearance: none;
+				appearance: none;
+				background: rgba(255,255,255,0.05);
+				padding-inline:var(--space-inline-content);
+				padding-block:var(--space-block-content);
+				border:none;
+				border-radius:var(--border-radius-litle);
+				outline: none;
+			}
+		}
+		.button-add-objective,
+		.button-remove-objective,
+		.button-cancel{
+			font-weight:var(--font-weight-semibold);
+			border-radius:var(--border-radius-litle);
+			padding-inline:var(--space-inline-content);
+			padding-block:var(--space-block-content);
+			transition: background 0.2s ease;
+		}
+		.button-cancel{
+			background: rgba(255, 255, 255,0.6);
+			color:black;
+			&:hover{
+				background: rgba(255,255,255);
+			}
+		}
+		.button-add-objective{
+			background:rgba(0,255,0,0.7);
+			&:hover{
+				background:rgba(0,255,0,1);
+			}
+		}
+	}
 	}
 
 	/*@media (min-width: 60rem) {
@@ -467,7 +552,6 @@ body {
 		"wishlist budget"
 		"wishlist objectives";
 	}*/
-}
 
 /*Assim sempre que estou por cima de algum botão fica o cursor como um pointer*/
 .button-logout:hover, 
