@@ -597,6 +597,7 @@ body {
 
         .button-confirm-remove-transaction {
             background: rgba(255, 0, 0, 0.6);
+            border: none;
 
             &:hover {
                 background: rgb(255, 0, 0);
