@@ -14,6 +14,7 @@ use,
 symbol,
 symbol * {
 	color: inherit;
+	fill: inherit;
 }
 
 .button-logout, 
@@ -24,7 +25,8 @@ symbol * {
 .button-add-objective,
 .button-cancel,
 .button-confirm-logout,
-.button-search-games{
+.button-search-games,
+.button-add-wishlist-game{
 	background:none;
 	border:none;
 }
@@ -335,6 +337,23 @@ body {
 					flex-direction:column;
 					justify-content:space-between;
 					min-width: 0;
+				}
+				.button-add-wishlist-game{
+					.icon{
+						transition: color 0.2s ease, fill 0.2s ease;
+					}
+					&:hover .icon {
+						color: var(--color-hover-button);
+					}
+
+					&.is-active .icon, 
+					&.is-active .icon use{
+						color: var(--color-hover-button);
+						fill: currentColor; /* preenche o interior com a mesma cor do traço */
+					}
+				}
+				.button-add-wishlist-game:hover{
+					cursor: pointer;
 				}
 			}
 			@media (max-width: 64rem) {

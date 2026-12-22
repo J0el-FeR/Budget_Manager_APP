@@ -68,10 +68,25 @@ function criarCardJogo(jogo) {
 	botao.setAttribute('aria-label', `Adicionar ${jogo.nome} à wishlist`);
 	botao.innerHTML = '<svg class="icon" aria-hidden="true" width="20" height="20"><use href="#icon-heart"/></svg>';
 
-	if (wishlist.some((j) => j.id === jogo.id)) {
-		botao.disabled = true;
-		botao.title = 'Já está na wishlist';
-	}
+	const naWishlist = wishlist.some((j) => j.id === jogo.id);
+	botao.classList.toggle('is-active', naWishlist);
+	botao.setAttribute('aria-pressed', String(naWishlist));
+	botao.title = naWishlist ? 'Remover da wishlist' : 'Adicionar à wishlist';
+
+	botao.addEventListener('click', (e) => {
+		e.stopPropagation();
+
+		const ativo = botao.classList.toggle('is-active');
+		botao.setAttribute('aria-pressed', String(ativo));
+		botao.title = ativo ? 'Remover da wishlist' : 'Adicionar à wishlist';
+
+		if (ativo) {
+			wishlist.push(jogo);
+		} else {
+			wishlist = wishlist.filter((j) => j.id !== jogo.id);
+		}
+		localStorage.setItem('wishlist', JSON.stringify(wishlist));
+	});
 
 	const header = document.createElement('div');
 	header.className = 'game-header';
