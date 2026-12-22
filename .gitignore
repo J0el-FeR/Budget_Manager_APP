@@ -1,3 +1,4 @@
 node_modules/
 dist/
 out/
+server/mongo-data/

@@ -2,7 +2,7 @@
 document.querySelectorAll('[data-open-dialog]').forEach((button) => {
 	button.addEventListener('click', () => {
 		const dialog = document.getElementById(button.dataset.openDialog);
-		dialog.showModal();
+		dialog?.showModal(); // ignora botões cujo dialog ainda não existe
 	});
 });
 
@@ -16,15 +16,6 @@ document.querySelectorAll('.app-dialog:not(#search-dialog)').forEach((dialog) =>
 // ---------- Botões "Fechar" ----------
 document.querySelectorAll('.button-close-dialog, .button-cancel').forEach((button) => {
 	button.addEventListener('click', () => button.closest('dialog').close());
-});
-
-// ---------- Logout (placeholder) ----------
-const logoutDialog = document.getElementById('logout-dialog');
-const confirmLogout = document.querySelector('.button-confirm-logout');
-
-confirmLogout.addEventListener('click', () => {
-	console.log('logout'); // substituir pela lógica real mais tarde
-	logoutDialog.close();
 });
 
 // ---------- Card de jogo ----------
@@ -180,3 +171,187 @@ document.querySelectorAll('#remove-objective-dialog, #add-objective-dialog').for
 
 	dialog.addEventListener('close', () => form.reset());
 });
+
+// ---------- Conta e sessão ----------
+const registerForm = document.getElementById('register')
+const checkMessage = document.getElementById('checkMessage')
+
+const loginForm = document.getElementById('login')
+const loginMessage = document.getElementById('loginMessage')
+
+const authView = document.getElementById('authView')
+const appView = document.getElementById('appView')
+
+function showApp(username) {
+    document.querySelector('.user-name').textContent = username
+    loginMessage.textContent = ''
+    checkMessage.textContent = ''
+    authView.hidden = true
+    appView.hidden = false
+}
+
+function showLogin() {
+    document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close())
+    appView.hidden = true
+    authView.hidden = false
+}
+
+registerForm.addEventListener('submit', async function (event) {
+
+    event.preventDefault()
+
+    const username = document.getElementById('username').value
+    const email = document.getElementById('email').value
+    const password = document.getElementById('password').value
+
+    try {
+        const response = await fetch('http://10.17.0.219:3000/users', {
+            method: 'POST',
+
+            headers: {
+                'content-type': 'application/json'
+            }, body: JSON.stringify({
+                username: username,
+                email: email,
+                password: password
+            })
+        })
+
+        const data = await response.json()
+
+        checkMessage.textContent = data.message
+
+        if (response.ok) {
+            registerForm.reset()
+        } else {
+            checkMessage.textContent = 'Registration failed'
+        }
+    } catch (error) {
+
+        console.error('Error:', error)
+        checkMessage.textContent = 'It didnt connect to the server'
+
+    }
+})
+
+
+loginForm.addEventListener('submit', async function (event) {
+
+    event.preventDefault()
+
+    const username = document.getElementById('loginUsername').value
+    const password = document.getElementById('loginPassword').value
+
+    try {
+        const response = await fetch('http://10.17.0.219:3000/login', {
+            method: 'POST',
+
+            headers: {
+                'content-type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                username: username, password: password
+            })
+        })
+
+        const data = await response.json()
+
+        loginMessage.textContent = data.message
+
+        if (response.ok) {
+
+            // Save the session token
+            localStorage.setItem('sessionToken', data.token)
+
+            // Display the app
+            showApp(data.username)
+
+            loginForm.reset()
+        }
+    } catch (error) {
+
+        console.error('Error:', error)
+        loginMessage.textContent = 'It didnt connect to the server'
+
+    }
+})
+
+// CHECK SESSION
+async function checkSession() {
+
+    const sessionToken = localStorage.getItem('sessionToken')
+
+    if (!sessionToken) {
+        return
+    }
+
+    try {
+        const response = await fetch('http://10.17.0.219:3000/session', {
+            method: 'POST',
+
+            headers: {
+                'content-type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                token: sessionToken
+            })
+        })
+
+        const data = await response.json()
+
+        if (response.ok) {
+
+            showApp(data.username)
+
+        } else {
+
+            localStorage.removeItem('sessionToken')
+
+        }
+
+    } catch (error) {
+
+        console.error('Session error:', error)
+
+    }
+}
+
+// LOGOUT
+document.querySelector('.button-confirm-logout').addEventListener('click', async function () {
+
+    const sessionToken = localStorage.getItem('sessionToken')
+
+    // Sai sempre neste computador, mesmo que o servidor falhe
+    localStorage.removeItem('sessionToken')
+    showLogin()
+
+    try {
+        const response = await fetch('http://10.17.0.219:3000/logout', {
+            method: 'POST',
+
+            headers: {
+                'content-type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                token: sessionToken
+            })
+        })
+
+        const data = await response.json()
+
+        loginMessage.textContent = data.message
+
+    } catch (error) {
+
+        console.error('Logout error:', error)
+        loginMessage.textContent = 'Could not connect to the server'
+
+    }
+})
+
+
+// Run the session check when the application starts
+checkSession()
