@@ -1,26 +1,26 @@
 // ---------- Open dialogs ----------
 document.querySelectorAll('[data-open-dialog]').forEach((button) => {
 	button.addEventListener('click', () => {
-		const dialog = document.getElementById(button.dataset.openDialog);
+		const dialog = document.getElementById(button.dataset.openDialog)
 		dialog?.showModal() // ignore buttons whose dialog doesn't exist yet
-	});
-});
+	})
+})
 
 // ---------- Close when clicking outside (all except search) ----------
 document.querySelectorAll('.app-dialog:not(#search-dialog)').forEach((dialog) => {
 	dialog.addEventListener('click', (event) => {
 		if (event.target === dialog) dialog.close()
-	});
-});
+	})
+})
 
 // ---------- "Close" buttons ----------
 document.querySelectorAll('.button-close-dialog, .button-cancel').forEach((button) => {
 	button.addEventListener('click', () => button.closest('dialog').close())
-});
+})
 
 // ---------- Game card ----------
 const formatCurrency = (value, currency) =>
-	new Intl.NumberFormat('pt-PT', { style: 'currency', currency }).format(value);
+	new Intl.NumberFormat('pt-PT', { style: 'currency', currency }).format(value)
 
 let wishlist = JSON.parse(localStorage.getItem('wishlist') ?? '[]')
 
@@ -77,7 +77,7 @@ function createGameCard(game) {
 			wishlist = wishlist.filter((g) => g.id !== game.id)
 		}
 		localStorage.setItem('wishlist', JSON.stringify(wishlist))
-	});
+	})
 
 	const header = document.createElement('div')
 	header.className = 'game-header'
@@ -85,7 +85,7 @@ function createGameCard(game) {
 
 	info.append(header, pricing)
 	li.append(img, info)
-	return li;
+	return li
 }
 
 // ---------- Search ----------
@@ -132,8 +132,8 @@ searchInput.addEventListener('input', () => {
 			showStatus('Could not complete the search. Please try again.')
 			console.error(err)
 		}
-	}, 300);
-});
+	}, 300)
+})
 
 // Close when clicking outside the search bar and results
 searchDialog.addEventListener('click', (e) => {
@@ -146,7 +146,7 @@ searchDialog.addEventListener('close', () => {
 	lastQuery = ''
 	searchInput.value = ''
 	clearSearch()
-});
+})
 
 // Add and Remove Budget
 document.querySelectorAll('#add-budget-dialog, #remove-budget-dialog').forEach((dialog) => {
@@ -155,10 +155,10 @@ document.querySelectorAll('#add-budget-dialog, #remove-budget-dialog').forEach((
 	form.addEventListener('submit', (e) => {
 		e.preventDefault() // prevent page reload
 		dialog.close()
-	});
+	})
 
 	dialog.addEventListener('close', () => form.reset())
-});
+})
 
 // Objectives
 document.querySelectorAll('#remove-objective-dialog, #add-objective-dialog').forEach((dialog) => {
@@ -170,7 +170,7 @@ document.querySelectorAll('#remove-objective-dialog, #add-objective-dialog').for
 	});
 
 	dialog.addEventListener('close', () => form.reset())
-});
+})
 
 // ---------- Conta e sessão ----------
 const registerForm = document.getElementById('register')
